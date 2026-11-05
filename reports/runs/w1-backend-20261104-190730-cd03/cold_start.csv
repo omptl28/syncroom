@@ -1,0 +1,3 @@
+Server,n,mean ms,95% CI,min ms,max ms
+SyncRoom (Express + ws + Yjs),15,74.5,"[73.6, 75.3]",72.4,77.1
+bare node:http (baseline),15,36.3,"[35.8, 36.8]",35.4,38.8

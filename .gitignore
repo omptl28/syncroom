@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+e2e/test-results/
+e2e/playwright-report/
+e2e/.cache/
+# reports/ is committed on purpose: it holds the measured numbers the docs cite.

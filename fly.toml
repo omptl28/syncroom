@@ -1,0 +1,38 @@
+# Fly.io config: https://fly.io/docs/reference/configuration/
+# Deploy: `fly launch --no-deploy` (keep this file, pick a unique app name), then `fly deploy`.
+app = "syncroom-change-me"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  ROOM_IDLE_TTL_MS = "1800000"
+  LOG_LEVEL = "info"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Stopping an idle machine drops in-memory rooms. Fine for a demo before week 5
+  # (persistence); set auto_stop_machines = "off" if rooms must outlive quiet periods.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 800
+    hard_limit = 1000
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  path = "/api/health"
+  timeout = "5s"
+
+# Until week 5 (Redis), run exactly ONE machine: `fly scale count 1`.
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

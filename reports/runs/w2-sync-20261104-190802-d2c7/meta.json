@@ -1,0 +1,19 @@
+{
+  "runId": "w2-sync-20261104-190802-d2c7",
+  "week": 2,
+  "kind": "sync",
+  "title": "Week 2: real-time sync latency, convergence and reconnect",
+  "startedAt": "2026-11-05T00:08:02.868Z",
+  "headline": [
+    "2-person sync latency (loopback): p50 0.93 ms (95% CI [0.89, 0.97]), p95 1.28 ms (95% CI [1.25, 1.36]); raw-relay baseline p50 0.44 ms",
+    "2-person sync latency (simulated 25±5 ms network): p50 51.2 ms (95% CI [50.6, 51.9]), p95 58.1 ms",
+    "50-person room (loopback): p50 1.00 ms, p95 1.92 ms (95% CI [1.91, 1.95])",
+    "Convergence (loopback): CRDT 30/30 trials (95% CI 88.6% to 100.0%), edits kept 2538/2538 (95% CI 99.85% to 100.00%); naive baseline 28/30 (95% CI 78.7% to 98.2%), edits kept 88.6%",
+    "Convergence (wan): CRDT 30/30 trials (95% CI 88.6% to 100.0%), edits kept 2577/2577 (95% CI 99.85% to 100.00%); naive baseline 24/30 (95% CI 62.7% to 90.5%), edits kept 24.0%",
+    "Reconnect (CRDT): edits kept 100.0%, converged 20/20",
+    "Reconnect (naive baseline): edits kept 33.3%, converged 20/20"
+  ],
+  "command": "week2.ts",
+  "finishedAt": "2026-11-05T00:14:45.109Z",
+  "durationS": 402.2
+}

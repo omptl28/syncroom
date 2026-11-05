@@ -1,0 +1,13 @@
+Network,k,System,trials,converged,converged 95% CI (Wilson),survival mean,survival 95% CI,lost edits,resurrected,duplicated,bytes up / edit
+loopback,2,SyncRoom (Yjs CRDT),10,10/10,"[72.2%, 100.0%]",100.0%,"[100.0%, 100.0%]",0,0,0,29
+loopback,5,SyncRoom (Yjs CRDT),10,10/10,"[72.2%, 100.0%]",100.0%,"[100.0%, 100.0%]",0,0,0,29
+loopback,10,SyncRoom (Yjs CRDT),10,10/10,"[72.2%, 100.0%]",100.0%,"[100.0%, 100.0%]",0,0,0,30
+loopback,2,Naive whole-text (baseline),10,10/10,"[72.2%, 100.0%]",96.2%,"[93.9%, 98.1%]",11,1,0,115
+loopback,5,Naive whole-text (baseline),10,10/10,"[72.2%, 100.0%]",89.3%,"[87.3%, 91.3%]",79,13,0,241
+loopback,10,Naive whole-text (baseline),10,10/10,"[72.2%, 100.0%]",79.1%,"[76.3%, 81.9%]",314,41,0,435
+wan,2,SyncRoom (Yjs CRDT),10,10/10,"[72.2%, 100.0%]",100.0%,"[100.0%, 100.0%]",0,0,0,29
+wan,5,SyncRoom (Yjs CRDT),10,10/10,"[72.2%, 100.0%]",100.0%,"[100.0%, 100.0%]",0,0,0,29
+wan,10,SyncRoom (Yjs CRDT),10,10/10,"[72.2%, 100.0%]",100.0%,"[100.0%, 100.0%]",0,0,0,29
+wan,2,Naive whole-text (baseline),10,10/10,"[72.2%, 100.0%]",46.7%,"[42.0%, 52.0%]",163,27,0,75
+wan,5,Naive whole-text (baseline),10,6/10,"[31.3%, 83.2%]",17.5%,"[15.3%, 19.7%]",682,65,0,82
+wan,10,Naive whole-text (baseline),10,8/10,"[49.0%, 94.3%]",8.5%,"[7.2%, 9.8%]",1538,83,0,87

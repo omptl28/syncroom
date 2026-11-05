@@ -1,0 +1,298 @@
+/* SyncRoom UI. A dark "IDE" look matching the One Dark editor theme. */
+:root {
+  --bg: #0d1117;
+  --bg-raised: #161b22;
+  --bg-editor: #282c34; /* One Dark's background, so the editor blends in */
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --accent: #1f6feb;
+  --accent-hover: #388bfd;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --bad: #f85149;
+  --radius: 8px;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--font-ui);
+}
+code {
+  font-family: var(--font-mono);
+}
+.muted {
+  color: var(--text-muted);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------- buttons & inputs ---------- */
+.btn {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--text-muted);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn-lg {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+}
+.btn-sm {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+input {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  min-width: 0;
+}
+input:focus,
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---------- landing ---------- */
+.landing {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.landing-card {
+  width: min(440px, 100%);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px;
+}
+.landing-card h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+.tagline {
+  color: var(--text-muted);
+  margin: 0 0 24px;
+}
+.logo-mark {
+  color: #7ee787;
+  font-family: var(--font-mono);
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  margin: 20px 0;
+  font-size: 13px;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+.join-form {
+  display: flex;
+  gap: 8px;
+}
+.join-form input {
+  flex: 1;
+}
+.error {
+  color: var(--bad);
+  margin: 16px 0 0;
+}
+
+/* ---------- room ---------- */
+.room {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.brand {
+  font: 600 16px var(--font-ui);
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.room-id code {
+  background: var(--bg);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+.spacer {
+  flex: 1;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+.status-connected .dot {
+  background: var(--ok);
+}
+.status-disconnected .dot {
+  background: var(--bad);
+}
+.status-disconnected {
+  color: var(--bad);
+}
+.peers {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.peer {
+  margin-left: -6px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.peer span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #0d1117;
+  font-size: 11px;
+  font-weight: 700;
+}
+.peer.more {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-color: var(--border);
+  background: var(--bg);
+  font-size: 11px;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.editor-pane {
+  min-height: 0;
+  background: var(--bg-editor);
+  overflow: hidden;
+}
+.editor-host {
+  height: 100%;
+}
+.editor-loading {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+.output-pane {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  min-height: 0;
+}
+.pane-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+.output-body {
+  flex: 1;
+  margin: 0;
+  padding: 12px;
+  font: 13px/1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow: auto;
+}
+
+/* Remote cursor name labels from y-codemirror.next: keep them legible. */
+.cm-ySelectionInfo {
+  font-family: var(--font-ui) !important;
+  font-weight: 600;
+  color: #0d1117 !important;
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) 160px;
+  }
+  .output-pane {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .room-id .muted {
+    display: none;
+  }
+}

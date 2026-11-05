@@ -1,0 +1,13 @@
+{
+  "runId": "w1-browser-20261104-190030-7658",
+  "week": 1,
+  "kind": "browser",
+  "title": "Week 1: page-ready times in headless Chromium",
+  "startedAt": "2026-11-05T00:00:30.580Z",
+  "headline": [
+    "Room page usable (editor synced) at p50 64 ms (95% CI [64, 66]), p95 69 ms; landing baseline p50 20 ms"
+  ],
+  "command": "week1.browser.ts",
+  "finishedAt": "2026-11-05T00:00:34.305Z",
+  "durationS": 3.7
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@syncroom/e2e",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "install-browser": "playwright install chromium",
+    "browser-bench": "tsx bench/week1.browser.ts && tsx bench/week2.browser.ts",
+    "browser-bench:w1": "tsx bench/week1.browser.ts",
+    "browser-bench:w2": "tsx bench/week2.browser.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15"
+  }
+}

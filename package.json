@@ -1,0 +1,34 @@
+{
+  "name": "syncroom",
+  "version": "0.2.0",
+  "private": true,
+  "description": "SyncRoom: a real-time collaborative live-coding room (React + CodeMirror + Yjs + WebSockets + Node).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "server",
+    "client",
+    "bench",
+    "e2e"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "node server/dist/index.js",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test -w server && npm test -w client && npm test -w bench",
+    "e2e": "npm test -w e2e",
+    "bench:week1": "npm run week1 -w bench && npm run browser-bench:w1 -w e2e",
+    "bench:week2": "npm run week2 -w bench && npm run browser-bench:w2 -w e2e",
+    "reports:index": "npm run index -w bench",
+    "verify": "npm run typecheck && npm test && npm run build && npm run e2e",
+    "bench:all": "npm run bench:week1 && npm run bench:week2",
+    "setup": "npm install && npm run install-browser -w e2e"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6",
+    "typescript": "^7.0.2"
+  }
+}

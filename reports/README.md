@@ -1,0 +1,26 @@
+# Generated reports
+
+Everything under `reports/` is written by code (`bench/` and `e2e/`). Do not edit by hand; re-run the benchmark instead.
+Each run lives in `runs/<runId>/` with `summary.md` (tables + charts), `results.json`, CSVs, SVG charts and `env.json`.
+
+## Latest run per benchmark
+
+| Week | Benchmark | Run ID | Date (local) | Headline |
+| --- | --- | --- | --- | --- |
+| 1 | backend | [`w1-backend-20261104-190730-cd03`](runs/w1-backend-20261104-190730-cd03/summary.md) | 2026-11-04 | POST /api/rooms p50 0.084 ms (95% CI [0.082, 0.086]) vs /api/health baseline 0.084 ms |
+| 1 | browser | [`w1-browser-20261104-191452-84b2`](runs/w1-browser-20261104-191452-84b2/summary.md) | 2026-11-04 | Room page usable (editor synced) at p50 58 ms (95% CI [57, 59]), p95 60 ms; landing baseline p50 17 ms |
+| 2 | browser | [`w2-browser-20261104-191523-4c21`](runs/w2-browser-20261104-191523-4c21/summary.md) | 2026-11-04 | Keystroke → other browser's DOM p50 1.20 ms (95% CI [1.20, 1.30]), p95 1.60 ms (95% CI [1.50, 1.70]); local-echo baseline p50 0.90 ms |
+| 2 | sync | [`w2-sync-20261104-190802-d2c7`](runs/w2-sync-20261104-190802-d2c7/summary.md) | 2026-11-04 | 2-person sync latency (loopback): p50 0.93 ms (95% CI [0.89, 0.97]), p95 1.28 ms (95% CI [1.25, 1.36]); raw-relay baseline p50 0.44 ms |
+
+## All runs (newest first)
+
+| Run ID | Title | Started (UTC) | Duration |
+| --- | --- | --- | --- |
+| [`w2-browser-20261104-191523-4c21`](runs/w2-browser-20261104-191523-4c21/summary.md) | Week 2: keystroke-to-screen latency between two browsers | 2026-11-05T00:15:23.958Z | 4.1s |
+| [`w1-browser-20261104-191452-84b2`](runs/w1-browser-20261104-191452-84b2/summary.md) | Week 1: page-ready times in headless Chromium | 2026-11-05T00:14:52.915Z | 3.8s |
+| [`w2-sync-20261104-190802-d2c7`](runs/w2-sync-20261104-190802-d2c7/summary.md) | Week 2: real-time sync latency, convergence and reconnect | 2026-11-05T00:08:02.868Z | 402.2s |
+| [`w1-backend-20261104-190730-cd03`](runs/w1-backend-20261104-190730-cd03/summary.md) | Week 1: backend latency, cold start, join time, bundle size | 2026-11-05T00:07:30.032Z | 4.7s |
+| [`w2-browser-20261104-190717-47d6`](runs/w2-browser-20261104-190717-47d6/summary.md) | Week 2: keystroke-to-screen latency between two browsers | 2026-11-05T00:07:17.497Z | 4.2s |
+| [`w2-sync-20261104-190034-6363`](runs/w2-sync-20261104-190034-6363/summary.md) | Week 2: real-time sync latency, convergence and reconnect | 2026-11-05T00:00:34.616Z | 402.2s |
+| [`w1-browser-20261104-190030-7658`](runs/w1-browser-20261104-190030-7658/summary.md) | Week 1: page-ready times in headless Chromium | 2026-11-05T00:00:30.580Z | 3.7s |
+| [`w1-backend-20261104-190023-b53a`](runs/w1-backend-20261104-190023-b53a/summary.md) | Week 1: backend latency, cold start, join time, bundle size | 2026-11-05T00:00:23.837Z | 6.1s |

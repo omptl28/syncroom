@@ -1,0 +1,3 @@
+System,trials,converged,converged 95% CI,edits kept (mean),edits kept 95% CI,catch-up p50 ms,catch-up p50 95% CI,catch-up max ms
+SyncRoom (Yjs CRDT),20,20/20,"[83.9%, 100.0%]",100.0%,"[100.0%, 100.0%]",82.4,"[79.5, 87.0]",92.0
+Naive whole-text (baseline),20,20/20,"[83.9%, 100.0%]",33.3%,"[33.3%, 33.3%]",84.1,"[81.3, 86.4]",93.7

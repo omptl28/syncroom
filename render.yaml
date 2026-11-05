@@ -1,0 +1,23 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Deploy: push this repo to GitHub, then Render dashboard -> New -> Blueprint -> pick the repo.
+# Render sets $PORT itself; the server reads it. WebSockets work on Render web services.
+services:
+  - type: web
+    name: syncroom
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    # IMPORTANT until week 5 (Redis): rooms live in ONE process's memory. Two instances
+    # would split a room's users between two copies of the document. Keep exactly one.
+    numInstances: 1
+    envVars:
+      - key: ROOM_IDLE_TTL_MS
+        value: "1800000"
+      - key: MAX_CONNS_PER_ROOM
+        value: "100"
+      - key: LOG_LEVEL
+        value: info
+      # Optional hardening: only accept WebSockets opened by pages on your own domain.
+      # - key: ALLOWED_ORIGINS
+      #   value: https://syncroom.onrender.com

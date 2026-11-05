@@ -1,0 +1,4 @@
+Milestone,n,p50 ms,p50 95% CI,p95 ms,p95 95% CI,mean ms
+Landing: first contentful paint,0,—,"[—, —]",—,"[—, —]",—
+Landing: Create button ready (baseline),20,19.7,"[19.2, 20.6]",21.2,"[20.8, 21.9]",20.0
+Room: editor synced & rendered,20,64.0,"[63.7, 66.1]",69.2,"[66.5, 72.5]",65.3
