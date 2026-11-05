@@ -1,0 +1,16 @@
+{
+  "runId": "w1-backend-20261105-035034-37a8",
+  "week": 1,
+  "kind": "backend",
+  "title": "Week 1: backend latency, cold start, join time, bundle size",
+  "startedAt": "2026-11-05T08:50:34.006Z",
+  "headline": [
+    "POST /api/rooms p50 0.091 ms (95% CI [0.088, 0.094]) vs /api/health baseline 0.090 ms",
+    "Cold start 96 ms (95% CI [95, 98]) vs bare Node HTTP 39 ms",
+    "Room join (connect → synced) p50 0.93 ms (95% CI [0.89, 1.03]) vs raw WebSocket open 0.55 ms",
+    "Landing page ships 70.6 KB gzip (baseline single bundle 282.3 KB); editor chunk 211.7 KB loads on room open"
+  ],
+  "command": "week1.ts",
+  "finishedAt": "2026-11-05T08:50:39.245Z",
+  "durationS": 5.2
+}

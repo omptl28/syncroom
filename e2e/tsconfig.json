@@ -5,5 +5,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["tests", "bench", "playwright.config.ts"]
+  "include": ["tests", "bench", "demo", "playwright.config.ts"]
 }

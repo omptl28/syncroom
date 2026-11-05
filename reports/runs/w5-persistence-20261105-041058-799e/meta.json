@@ -1,0 +1,18 @@
+{
+  "runId": "w5-persistence-20261105-041058-799e",
+  "week": 5,
+  "kind": "persistence",
+  "title": "Week 5: persistence, restarts, multiple instances, second language",
+  "startedAt": "2026-11-05T09:10:58.928Z",
+  "headline": [
+    "Saving to Postgres doesn't slow live sync: edit p50 0.88 ms (95% CI [0.85, 0.91]) vs in-memory 0.97 ms ([0.95, 1.00])",
+    "Batching: 25 database rows per 1000 edits vs 1000 one-row-per-update; DB time 79 vs 545 ms",
+    "Rooms survive restarts: 10/10 graceful, 10/10 after a hard kill (in-memory baseline 0/10); open tabs reconnect cleanly 10/10",
+    "Compaction: 2001 → 1 rows; cold load p50 47 → 6 ms",
+    "Two instances: cross-instance edit p50 2.62 ms (95% CI [2.53, 2.69]) vs same-instance 0.82 ms; converged 10/10, edits kept 625/625",
+    "JavaScript run → first output p50 102 ms vs Python 93 ms"
+  ],
+  "command": "week5.ts",
+  "finishedAt": "2026-11-05T09:13:05.916Z",
+  "durationS": 127
+}

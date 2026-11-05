@@ -11,7 +11,8 @@
     "test": "vitest run",
     "week3": "tsx src/week3.ts",
     "week4": "tsx src/week4.ts",
-    "week5": "tsx src/week5.ts"
+    "week5": "tsx src/week5.ts",
+    "week6": "tsx src/week6.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -1,0 +1,15 @@
+{
+  "runId": "w6-scale-20261105-034149-a4ee",
+  "week": 6,
+  "kind": "scale",
+  "title": "Week 6: people per room (scale)",
+  "startedAt": "2026-11-05T08:41:49.410Z",
+  "headline": [
+    "300 people in one room (30 typing): p50 7.7 ms (95% CI [7.6, 7.8]), p95 38.5 ms; 2-person baseline p50 1.22 ms",
+    "p95 stays under 50 ms up to 300 people (server CPU 26%, busiest client process 76% at the top)",
+    "Every size: all edits delivered to every client = yes; identical documents = yes"
+  ],
+  "command": "week6.ts",
+  "finishedAt": "2026-11-05T08:46:16.401Z",
+  "durationS": 267
+}

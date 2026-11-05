@@ -1,0 +1,14 @@
+{
+  "runId": "w2-browser-20261105-035731-ce52",
+  "week": 2,
+  "kind": "browser",
+  "title": "Week 2: keystroke-to-screen latency between two browsers",
+  "startedAt": "2026-11-05T08:57:31.103Z",
+  "headline": [
+    "Keystroke → other browser's DOM p50 1.40 ms (95% CI [1.30, 1.40]), p95 1.90 ms (95% CI [1.80, 2.00]); local-echo baseline p50 1.00 ms",
+    "Keystroke → other browser's next frame p50 9.8 ms, p95 11.6 ms; documents identical at end: yes"
+  ],
+  "command": "week2.browser.ts",
+  "finishedAt": "2026-11-05T08:57:35.297Z",
+  "durationS": 4.2
+}

@@ -1,0 +1,9 @@
+Check,passed,pass rate,95% CI (Wilson),exit reasons seen
+No network (HTTP to 1.1.1.1 fails),10/10,100.0%,"[72.2%, 100.0%]",ok
+No DNS,10/10,100.0%,"[72.2%, 100.0%]",ok
+Memory cap (128 MB): 400 MB allocation is killed,10/10,100.0%,"[72.2%, 100.0%]",oom
+Time limit (3 s): infinite loop is killed,10/10,100.0%,"[72.2%, 100.0%]",timeout
+Fork bomb contained (pids ≤ 64),10/10,100.0%,"[72.2%, 100.0%]",ok
+Read-only root filesystem (/tmp writable),10/10,100.0%,"[72.2%, 100.0%]",ok
+"Runs as non-root (uid 65534), no capabilities",10/10,100.0%,"[72.2%, 100.0%]",ok
+Output cap (16 KB),10/10,100.0%,"[72.2%, 100.0%]",output-limit

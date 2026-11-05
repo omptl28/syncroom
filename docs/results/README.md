@@ -14,6 +14,6 @@ Generated benchmark output (tables, CSVs, charts, raw JSON) lives in
 | 3 | Presence: live cursors, selections, who's here | ✅ Done | [WEEK3_RESULTS.md](WEEK3_RESULTS.md) |
 | 4 | Docker code-execution sandbox + streamed output | ✅ Done (local Docker; hosted sandbox needs a VM, see open items) | [WEEK4_RESULTS.md](WEEK4_RESULTS.md) |
 | 5 | Postgres persistence, reconnect, second language (+ multi-instance via Redis) | ✅ Done | [WEEK5_RESULTS.md](WEEK5_RESULTS.md) |
-| 6 | Polish, deployed benchmarks, README, demo | 🟡 In progress | — |
+| 6 | Polish, scale test, final benchmarks, README, demo | ✅ Done · ⚠️ public deploy pending | [WEEK6_RESULTS.md](WEEK6_RESULTS.md) |
 
 Legend: ✅ done · ⚠️ done with an outstanding item · 🟡 partially started · ⬜ not started.

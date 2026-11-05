@@ -9,7 +9,7 @@ import { startServer, metrics, resetMetrics, type RunningServer } from '../src/s
 import { MESSAGE_AWARENESS } from '../src/sync/messages.js';
 import * as encoding from 'lib0/encoding';
 import { connectClient, waitFor, waitSynced, type TestClient } from './helpers.js';
-import { sendOnlyOwnAwareness } from '../../client/src/lib/awarenessEcho.js';
+import { refreshPresenceOnReconnect, sendOnlyOwnAwareness } from '../../client/src/lib/awarenessEcho.js';
 
 let srv: RunningServer;
 let clients: TestClient[] = [];
@@ -114,6 +114,43 @@ describe('presence echo (client fix in client/src/lib/awarenessEcho.ts)', () => 
 
   it('with the fix the server receives each update exactly once, and presence still flows', async () => {
     expect(await upstreamPerUpdate(true)).toBe(1);
+  });
+});
+
+describe('presence after a reconnect', () => {
+  const withFix = (c: TestClient) => {
+    refreshPresenceOnReconnect(c.provider as unknown as Parameters<typeof refreshPresenceOnReconnect>[0]);
+    return c;
+  };
+
+  it('stock behavior (the bug): after a reconnect the presence of others does NOT come back promptly', async () => {
+    const id = room();
+    const [a, b] = [join(id), join(id)];
+    await Promise.all([waitSynced(a), waitSynced(b)]);
+    a.provider.awareness.setLocalStateField('user', { name: 'Ada', color: '#f00' });
+    await waitFor(() => b.provider.awareness.getStates().has(a.doc.clientID));
+    b.provider.disconnect();
+    b.provider.connect();
+    await waitSynced(b);
+    await new Promise((r) => setTimeout(r, 1000));
+    expect(b.provider.awareness.getStates().has(a.doc.clientID)).toBe(false);
+  });
+
+  it('with refreshPresenceOnReconnect: a client that reconnects WITHOUT changing anything sees the others, and they see it, right away', async () => {
+    const id = room();
+    const [a, b] = [withFix(join(id)), withFix(join(id))];
+    await Promise.all([waitSynced(a), waitSynced(b)]);
+    a.provider.awareness.setLocalStateField('user', { name: 'Ada', color: '#f00' });
+    b.provider.awareness.setLocalStateField('user', { name: 'Bob', color: '#00f' });
+    await waitFor(() => a.provider.awareness.getStates().has(b.doc.clientID) && b.provider.awareness.getStates().has(a.doc.clientID));
+
+    b.provider.disconnect();
+    await waitFor(() => !a.provider.awareness.getStates().has(b.doc.clientID), 3000, 'A notices B left');
+    b.provider.connect();
+    await waitSynced(b);
+    // Well under the 15 s heartbeat: presence must come back because of the reconnect itself.
+    await waitFor(() => b.provider.awareness.getStates().get(a.doc.clientID)?.user?.name === 'Ada', 2000, 'B sees A again');
+    await waitFor(() => a.provider.awareness.getStates().get(b.doc.clientID)?.user?.name === 'Bob', 2000, 'A sees B again');
   });
 });
 

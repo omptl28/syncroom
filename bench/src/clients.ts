@@ -6,7 +6,7 @@
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import WebSocket from 'ws';
-import { sendOnlyOwnAwareness } from '../../client/src/lib/awarenessEcho.js';
+import { refreshPresenceOnReconnect, sendOnlyOwnAwareness } from '../../client/src/lib/awarenessEcho.js';
 
 // Each y-websocket provider adds a process 'exit' listener (to announce "I left" on shutdown).
 // Benchmarks run dozens of providers in one process; raise the limit so Node doesn't warn.
@@ -55,7 +55,10 @@ export class YjsClient implements DocClient {
       disableBc: true, // force everything through the server (see server/test/helpers.ts)
       maxBackoffTime: 500,
     });
-    if (!opts.stockAwareness) sendOnlyOwnAwareness(this.provider as unknown as Parameters<typeof sendOnlyOwnAwareness>[0]);
+    if (!opts.stockAwareness) {
+      sendOnlyOwnAwareness(this.provider as unknown as Parameters<typeof sendOnlyOwnAwareness>[0]);
+      refreshPresenceOnReconnect(this.provider as unknown as Parameters<typeof refreshPresenceOnReconnect>[0]);
+    }
   }
   text() {
     return this.ytext.toString();

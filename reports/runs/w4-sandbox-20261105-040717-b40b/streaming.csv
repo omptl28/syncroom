@@ -1,0 +1,5 @@
+Metric,value
+inter-line gap at the client: p50 ms [95% CI],"105.5 [104.1, 106.5]"
+inter-line gap p5 / p95 ms,100.4 / 110.3
+first line arrives before the run ends by (mean ms),2158
+lines arriving after the exit message,0

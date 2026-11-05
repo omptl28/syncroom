@@ -1,0 +1,7 @@
+Asset,raw KB,gzip KB
+RoomPage-Dqkj_20T.js,633.4,211.7
+index-BcQeDgwn.css,6.3,2.0
+index-Ck07tsiQ.js,220.8,68.6
+Landing page total (JS+CSS),227.1,70.6
+Room page adds (editor chunk),633.4,211.7
+Baseline: single bundle (no lazy load),860.5,282.3

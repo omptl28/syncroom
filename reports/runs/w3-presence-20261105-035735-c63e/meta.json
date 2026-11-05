@@ -1,0 +1,17 @@
+{
+  "runId": "w3-presence-20261105-035735-c63e",
+  "week": 3,
+  "kind": "presence",
+  "title": "Week 3: presence (cursor) latency and wire cost",
+  "startedAt": "2026-11-05T08:57:35.591Z",
+  "headline": [
+    "Cursor update, 2 people (loopback): p50 0.78 ms (95% CI [0.73, 0.83]), p95 1.16 ms; document-edit baseline p50 0.91 ms",
+    "50-person room: cursor p95 2.25 ms (95% CI [2.21, 2.28]) vs edit p95 2.70 ms",
+    "Simulated 25±5 ms network, 2 people: cursor p50 51.8 ms vs edit p50 51.4 ms",
+    "A cursor update is 241 bytes; an idle person costs 3.7 presence messages/min (95% CI [3.7, 3.7]) vs 36.9 with stock y-websocket",
+    "Presence echo fix: 1.00 vs 50.00 server-received messages per cursor move in a 50-person room (50× less)"
+  ],
+  "command": "week3.ts",
+  "finishedAt": "2026-11-05T09:05:13.696Z",
+  "durationS": 458.1
+}

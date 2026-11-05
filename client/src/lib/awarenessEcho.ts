@@ -22,6 +22,8 @@ const MESSAGE_AWARENESS = 1;
 
 interface ProviderLike {
   awareness: awarenessProtocol.Awareness;
+  on(event: 'status', fn: (e: { status: string }) => void): void;
+  off(event: 'status', fn: (e: { status: string }) => void): void;
   ws: { readyState: number; send(data: Uint8Array): void } | null;
   wsconnected: boolean;
   /** y-websocket's internal handler (an implementation detail; checked at runtime). */
@@ -53,4 +55,30 @@ export function sendOnlyOwnAwareness(provider: ProviderLike): () => void {
     awareness.off('update', handler);
     awareness.on('update', original);
   };
+}
+
+/**
+ * Make presence come back IMMEDIATELY after a reconnect (found in week 6).
+ *
+ * Awareness ignores any state whose version (clock) it has already seen. When the socket drops,
+ * y-websocket deletes everyone else's presence but keeps their clocks; on reconnect the server
+ * re-sends the same clocks, so they're ignored, and the people list stays empty until each peer's
+ * next heartbeat (up to 15 s). The same happens in reverse for MY state on the other clients.
+ *
+ *   on disconnect: forget the clocks of peers whose state was just removed
+ *   on connect:    bump my own clock (re-set my state), so every peer accepts it as new
+ */
+export function refreshPresenceOnReconnect(provider: ProviderLike): () => void {
+  const { awareness } = provider;
+  const me = awareness.clientID;
+  const onStatus = ({ status }: { status: string }) => {
+    if (status === 'disconnected') {
+      for (const id of [...awareness.meta.keys()]) if (id !== me && !awareness.states.has(id)) awareness.meta.delete(id);
+    } else if (status === 'connected') {
+      const local = awareness.getLocalState();
+      if (local !== null) awareness.setLocalState({ ...local });
+    }
+  };
+  provider.on('status', onStatus);
+  return () => provider.off('status', onStatus);
 }

@@ -1,9 +1,10 @@
 # SyncRoom: the build guide
 
 How SyncRoom is put together, from the bottom up: what each piece is, why it exists, what it
-uses, and the non-obvious details ("nuances") that make it work. It covers weeks 1–2: a
-deployable React editor with shareable room URLs, a Node backend, and real-time
-conflict-free sync with Yjs over WebSockets.
+uses, and the non-obvious details ("nuances") that make it work. Sections 1–12 cover the core
+built in weeks 1–2 (editor, rooms, backend, CRDT sync); sections 13–16 add each later week:
+presence (13), the code sandbox (14), persistence + multiple instances + JavaScript (15), and the
+final scale test, packaging and demo (16). The numbered nuances run 1–48 across all of them.
 
 If you only read one section, read [§4 Real-time sync, explained](#4-real-time-sync-explained):
 it is the heart of the project.
@@ -24,6 +25,10 @@ it is the heart of the project.
 10. [Nuances and gotchas (the full list)](#10-nuances-and-gotchas-the-full-list)
 11. [Commands cheat sheet](#11-commands-cheat-sheet)
 12. [Glossary](#12-glossary)
+13. [Week 3: presence (live cursors)](#13-week-3-addendum-presence-live-cursors)
+14. [Week 4: running code safely](#14-week-4-addendum-running-code-safely)
+15. [Week 5: persistence, restarts, many instances, a second language](#15-week-5-addendum-persistence-restarts-many-instances-a-second-language)
+16. [Week 6: scale, packaging, demo](#16-week-6-addendum-scale-packaging-demo)
 
 ---
 
@@ -63,8 +68,8 @@ Three ideas carry the whole design:
 3. **One process, one port.** The same Node process serves the web page, the JSON API and the
    WebSocket. Hosting platforms expose one port, and same-origin avoids CORS headaches.
 
-What is **not** built yet (by plan): running code (week 4), databases (week 5). Presence
-(cursors) is partly there already, because the sync protocol carries it anyway (week 3 finishes it).
+Later weeks add: presence (week 3, §13), a Docker sandbox for running code (week 4, §14),
+Postgres persistence, Redis for multiple instances and a second language (week 5, §15).
 
 ---
 
@@ -707,3 +712,31 @@ uses its own copy when someone presses Run. The editor swaps highlighters throug
 43. **Several servers can share one Postgres and start at once**: schema setup runs under an advisory lock.
 44. **Dev services on offset ports** (Postgres 5433, Redis 6380) with local-only credentials, so they
     can't collide with or be mistaken for anything real.
+
+---
+
+## 16. Week 6 addendum: scale, packaging, demo
+
+**Scale test** (`bench/src/week6.ts` + `scaleWorker.ts`). One room, N people, 10% typing at 5 chars/s.
+Hundreds of headless clients can't share one Node event loop without measuring themselves, so they
+run in 8 child processes; each edit carries its send time in the text (`‹w<id>.<seq>@<ms>›`), and every
+receiver computes latency from it (same machine = same clock). The coordinator talks to workers over
+stdin/stdout (`go`, `settle <total>`), so every client is checked for *every* edit and an identical
+final document. Result: 300 people at 38.5 ms p95 with the server at 26% of one core.
+
+**Production image** (`Dockerfile`): built and run for real in week 6: 382 MB, non-root, health check,
+Postgres from inside the container, survives `docker restart`. Hosting options in `docs/DEPLOY.md`.
+
+**Demo video** (`e2e/demo/record-demo.ts`): Playwright records ONE page holding two iframes of the
+same room, one from `127.0.0.1` and one from `localhost`. Different hosts are different origins,
+so each iframe gets its own sessionStorage and therefore its own identity. A caption bar narrates.
+
+**Nuances (week 6)**
+45. **Measure the harness, too.** With 4 client processes, 300 people showed p95 60 ms; the client processes,
+    not the server (22% CPU), were saturated. The benchmark now reports the busiest client process's CPU next
+    to the server's, and uses 8 processes.
+46. **Time-based CPU % needs a fixed window**: workers without typists finished "instantly", giving 5,000%;
+    every worker now measures over the same window.
+47. **Typing into CodeMirror programmatically**: a real Enter key triggers auto-indent; when the text
+    already has indentation, send newlines as text input (`insertText`) and only type the other keys.
+48. **Cross-origin iframes**: the parent can't call `location.reload()` inside one; re-assign `src`.

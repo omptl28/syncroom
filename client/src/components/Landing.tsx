@@ -48,6 +48,20 @@ export function Landing({ navigate }: Props) {
           SyncRoom
         </h1>
         <p className="tagline">Edit code together, live. Share the link and everyone types in the same file.</p>
+        <ul className="features" aria-label="What you get">
+          <li>
+            <span aria-hidden>⚡</span> Real-time editing that never loses a keystroke
+          </li>
+          <li>
+            <span aria-hidden>👥</span> Live cursors and names for everyone in the room
+          </li>
+          <li>
+            <span aria-hidden>▶</span> Run Python or JavaScript in a locked-down sandbox, with output for all
+          </li>
+          <li>
+            <span aria-hidden>💾</span> Rooms are saved: come back to the same link later
+          </li>
+        </ul>
 
         <button className="btn btn-primary btn-lg" onClick={createRoom} disabled={creating} data-testid="create-room">
           {creating ? 'Creating…' : 'Create a room'}

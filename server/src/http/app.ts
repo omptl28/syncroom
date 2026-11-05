@@ -75,7 +75,15 @@ export function createApp(rooms: RoomManager, config: ServerConfig, sandbox?: Sa
   });
 
   api.get('/metrics', (_req, res) => {
-    res.json({ ...metrics, ...rooms.stats(), memoryRssBytes: process.memoryUsage().rss });
+    const cpu = process.cpuUsage();
+    res.json({
+      ...metrics,
+      ...rooms.stats(),
+      memoryRssBytes: process.memoryUsage().rss,
+      // Cumulative CPU time of this process (µs): benchmarks diff two samples to get CPU %.
+      cpuUserMicros: cpu.user,
+      cpuSystemMicros: cpu.system,
+    });
   });
 
   api.use((_req, res) => {

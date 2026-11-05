@@ -1,57 +1,89 @@
 # Deploying SyncRoom
 
-SyncRoom deploys as **one Docker container** running **one Node process** that serves the web
-app, the REST API and the WebSocket endpoint on one port. Health check: `GET /api/health`.
+SyncRoom is one Node process (web app + REST API + WebSocket sync on one port), plus:
 
-> **Status (end of week 2):** deploy configs are written but **not yet deployed**. No live URL
-> exists yet. Deploying needs your own Render or Fly.io account, and Docker was not installed on
-> the build machine, so the image build itself has not been run yet. Both are open items in
-> `docs/results/WEEK1_RESULTS.md`.
+| Piece | Needed for | Without it |
+| --- | --- | --- |
+| **Postgres** (`DATABASE_URL`) | rooms survive restarts | rooms live in memory only |
+| **Redis** (`REDIS_URL`) | running 2+ server instances for the same rooms | run exactly one instance |
+| **Docker on the same machine** | the Run button (sandboxed code execution) | Run is refused (`SANDBOX=off` or no Docker); code never runs on the host |
 
-## Before you deploy
+> **Status (end of week 6):** not deployed to a public host yet. The
+> production image **was built and tested locally** on 2026-11-05: `docker build -t syncroom .`
+> (382 MB, runs as non-root `node`), health check passes, Postgres persistence works from inside
+> the container, a room survived `docker restart`. Inside a plain container there is no Docker, so
+> the sandbox is (correctly) unavailable there.
 
-1. Put the project in a Git repo and push it to GitHub (Render deploys from GitHub).
-2. Optional local check, if you install Docker Desktop:
-   ```bash
-   docker build -t syncroom .
-   docker run --rm -p 8080:8080 syncroom
-   # open http://localhost:8080, create a room, open it in a second window
-   ```
+## The one decision: where does code execution run?
 
-## Option A: Render (recommended, free tier)
+Platforms like Render, Fly.io and Railway run your app *inside* a container and don't let it start
+more containers, so the Docker sandbox can't work there.
 
-1. Render dashboard → **New → Blueprint** → select the GitHub repo. Render reads `render.yaml`.
-2. It builds the `Dockerfile` and starts the service. Render sets `PORT` itself; the server reads it.
-3. Open `https://<service>.onrender.com`, create a room, and open the link in a second browser.
-4. Optional hardening: set `ALLOWED_ORIGINS=https://<service>.onrender.com`.
+| Option | Sandbox | Effort | Cost |
+| --- | --- | --- | --- |
+| **A. One small Linux VM** (any VPS: Hetzner, DigitalOcean, Lightsail…) with Docker; Postgres + Redis as containers; the app as a service on the host | ✅ full | medium | ~$5–10/month |
+| **B. PaaS (Render/Fly) for the app + managed Postgres**, `SANDBOX=off` | ❌ Run disabled (editing, cursors, persistence all work) | low | free tier possible |
+| C. PaaS app + a separate run service on a VM | ✅ | high (needs a small run API) | VM cost |
 
-Free-tier note: the service sleeps after ~15 min without traffic, and the first request then
-takes a while (cold start). Sleeping drops in-memory rooms (persistence arrives in week 5).
+**For a portfolio demo that shows everything: option A.** For a free always-on link that shows the
+collaboration part: option B.
 
-## Option B: Fly.io
+## Option A: one VM with Docker (everything works)
+
+On an Ubuntu VM with Docker installed (as a user in the `docker` group):
 
 ```bash
-fly launch --no-deploy        # keep fly.toml, choose a unique app name when asked
-fly deploy
-fly scale count 1             # exactly one machine until week 5
-fly open
+git clone <your repo> syncroom && cd syncroom
+# Node 24 (e.g. from nodejs.org or nvm), then:
+npm ci && npm run build
+docker pull python:3.12-slim && docker pull node:24-slim     # sandbox images
+
+# Postgres + Redis (pick your own strong password)
+docker network create syncroom-net
+docker run -d --name syncroom-postgres --restart unless-stopped --network syncroom-net \
+  -e POSTGRES_USER=syncroom -e POSTGRES_PASSWORD='<strong password>' -e POSTGRES_DB=syncroom \
+  -p 127.0.0.1:5432:5432 -v syncroom-pg:/var/lib/postgresql/data postgres:17-alpine
+docker run -d --name syncroom-redis --restart unless-stopped -p 127.0.0.1:6379:6379 redis:7-alpine
+
+# The app (put this in a systemd unit for restarts on boot)
+PORT=8080 DATABASE_URL='postgres://syncroom:<strong password>@127.0.0.1:5432/syncroom' \
+  ALLOWED_ORIGINS='https://your-domain.example' node server/dist/index.js
 ```
 
-## Why exactly one instance (until week 5)
+Put Caddy or nginx in front for HTTPS (WebSockets pass through both; Caddy needs no extra config).
+The app talks to Docker through the docker CLI on the host: the sandbox flags (no network, memory,
+CPU, pids, read-only root, non-root, capabilities dropped, time limit) apply to every run.
+**Use a dedicated VM**: anyone who can run code here gets a container on this machine.
 
-Rooms live in the server's memory. Two instances would let two people in "the same" room land
-on different machines and edit different copies. Week 5 adds Postgres (durable rooms) and Redis
-(shared state, cross-instance fan-out), after which you can scale out.
+## Option B: Render (no sandbox)
+
+1. Push to GitHub. Render → New → **Blueprint** → pick the repo (`render.yaml`).
+2. Add a Render Postgres instance; set `DATABASE_URL` on the web service. Set `SANDBOX=off`.
+3. Open `https://<service>.onrender.com`. Set `ALLOWED_ORIGINS` to that URL.
+
+Free-tier services sleep after inactivity; with `DATABASE_URL` set, rooms survive that.
+
+Fly.io: `fly launch --no-deploy` (keep `fly.toml`), `fly postgres create` + attach, `fly secrets set SANDBOX=off`, `fly deploy`.
+
+## Scaling out (2+ instances)
+
+Set the same `DATABASE_URL` **and** a `REDIS_URL` on every instance; any load balancer works (no
+sticky sessions needed: instances relay updates, presence and run output through Redis, and a
+Redis lock keeps one run per room). Without `REDIS_URL`, run exactly one instance.
 
 ## Why not Vercel for the backend
 
-Vercel runs serverless functions that can't hold a WebSocket open. You *can* host the static
-frontend on Vercel and the server elsewhere: build the client with
-`VITE_SYNC_URL=wss://<backend>/ws VITE_API_URL=https://<backend>` and set
-`ALLOWED_ORIGINS=https://<your-vercel-domain>` on the backend.
+Vercel's serverless functions can't hold WebSockets open. You can host the static frontend there
+with `VITE_SYNC_URL=wss://<backend>/ws VITE_API_URL=https://<backend>` and set `ALLOWED_ORIGINS`
+on the backend.
+
+## Settings reference
+
+All settings and defaults: `.env.example`. The important ones: `PORT`, `DATABASE_URL`, `REDIS_URL`,
+`SANDBOX`, `RUN_TIMEOUT_MS`, `RUN_MEMORY_MB`, `MAX_CONCURRENT_RUNS`, `ALLOWED_ORIGINS`.
 
 ## After deploying: measure it
 
-The week-1/2 numbers in `docs/results/` were measured on loopback (same machine). Once there's a
-live URL, run the browser latency benchmark against it (open item for week 6: point
-`e2e/bench/week2.browser.ts` at the deployed URL) to get real-network numbers.
+All numbers in `docs/results/` are from one Mac (loopback, or a simulated 25 ms network). To get
+real-network numbers, run the browser benchmarks against the live URL (e.g. adapt
+`e2e/bench/week2.browser.ts` to open two contexts on the deployed site).

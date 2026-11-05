@@ -11,7 +11,8 @@
     "browser-bench:w2": "tsx bench/week2.browser.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "browser-bench:w3": "tsx bench/week3.browser.ts",
-    "browser-bench:w4": "tsx bench/week4.browser.ts"
+    "browser-bench:w4": "tsx bench/week4.browser.ts",
+    "demo": "tsx demo/record-demo.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

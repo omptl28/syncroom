@@ -1,0 +1,15 @@
+{
+  "runId": "w3-browser-20261105-040514-e8f2",
+  "week": 3,
+  "kind": "browser",
+  "title": "Week 3: live cursors in real browsers (latency + traffic)",
+  "startedAt": "2026-11-05T09:05:14.736Z",
+  "headline": [
+    "Cursor move → other browser p50 1.60 ms (95% CI [1.60, 1.70]), p95 2.20 ms; typed-character baseline p50 2.60 ms",
+    "Typing 100 characters sends 0.0 presence messages (vs 100 document messages)",
+    "Drag-select: 24.0 presence messages with the 50 ms throttle vs 24.0 without; final cursor delivered in 30/30 scenario runs"
+  ],
+  "command": "week3.browser.ts",
+  "finishedAt": "2026-11-05T09:07:17.028Z",
+  "durationS": 122.3
+}

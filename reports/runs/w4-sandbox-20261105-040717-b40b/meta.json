@@ -1,0 +1,16 @@
+{
+  "runId": "w4-sandbox-20261105-040717-b40b",
+  "week": 4,
+  "kind": "sandbox",
+  "title": "Week 4: sandboxed code execution",
+  "startedAt": "2026-11-05T09:07:17.453Z",
+  "headline": [
+    "Run → first output p50 94 ms (95% CI [92, 96]), total p50 121 ms; raw docker run baseline 93 ms; unisolated local process 32 ms (total 35 ms)",
+    "Isolation: 80/80 checks passed across 8 properties (95% CI 95.4% to 100.0%)",
+    "Streaming: lines arrive 106 ms apart at the client (program prints every 100 ms); 0 lines after exit",
+    "Concurrency: 8/8 simultaneous runs finished (cap 4, makespan 2343 ms vs 1157 ms alone); 10-person output spread p50 0.12 ms"
+  ],
+  "command": "week4.ts",
+  "finishedAt": "2026-11-05T09:10:35.834Z",
+  "durationS": 198.4
+}

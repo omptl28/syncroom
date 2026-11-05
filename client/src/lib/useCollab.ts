@@ -4,7 +4,7 @@ import { WebsocketProvider } from 'y-websocket';
 import { SYNC_URL } from './config';
 import { loadIdentity, saveIdentity, type Identity } from './identity';
 import { sanitizeName } from './presence';
-import { sendOnlyOwnAwareness } from './awarenessEcho';
+import { refreshPresenceOnReconnect, sendOnlyOwnAwareness } from './awarenessEcho';
 
 /** Name of the shared text inside the Y.Doc. Must match the server's TEXT_KEY. */
 export const TEXT_KEY = 'code';
@@ -68,6 +68,8 @@ export function useCollab(roomId: string): CollabState {
     const { awareness } = provider;
     // Don't re-send other people's presence to the server (stock y-websocket does; see awarenessEcho.ts).
     const restoreEcho = sendOnlyOwnAwareness(provider as unknown as Parameters<typeof sendOnlyOwnAwareness>[0]);
+    // ...and make presence reappear right after a reconnect (see awarenessEcho.ts).
+    const stopRefresh = refreshPresenceOnReconnect(provider as unknown as Parameters<typeof refreshPresenceOnReconnect>[0]);
     awareness.setLocalStateField('user', meRef.current);
     awareness.setLocalStateField('away', document.visibilityState === 'hidden');
 
@@ -89,6 +91,7 @@ export function useCollab(roomId: string): CollabState {
       provider.off('sync', onSync);
       document.removeEventListener('visibilitychange', onVisibility);
       restoreEcho();
+      stopRefresh();
       provider.destroy(); // also tells the room our presence is gone
       doc.destroy();
       if (window.__syncroom === session) delete window.__syncroom;
