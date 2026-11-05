@@ -11,11 +11,15 @@ Each run lives in `runs/<runId>/` with `summary.md` (tables + charts), `results.
 | 1 | browser | [`w1-browser-20261104-191452-84b2`](runs/w1-browser-20261104-191452-84b2/summary.md) | 2026-11-04 | Room page usable (editor synced) at p50 58 ms (95% CI [57, 59]), p95 60 ms; landing baseline p50 17 ms |
 | 2 | browser | [`w2-browser-20261104-191523-4c21`](runs/w2-browser-20261104-191523-4c21/summary.md) | 2026-11-04 | Keystroke → other browser's DOM p50 1.20 ms (95% CI [1.20, 1.30]), p95 1.60 ms (95% CI [1.50, 1.70]); local-echo baseline p50 0.90 ms |
 | 2 | sync | [`w2-sync-20261104-190802-d2c7`](runs/w2-sync-20261104-190802-d2c7/summary.md) | 2026-11-04 | 2-person sync latency (loopback): p50 0.93 ms (95% CI [0.89, 0.97]), p95 1.28 ms (95% CI [1.25, 1.36]); raw-relay baseline p50 0.44 ms |
+| 3 | browser | [`w3-browser-20261105-025304-567b`](runs/w3-browser-20261105-025304-567b/summary.md) | 2026-11-05 | Cursor move → other browser p50 1.80 ms (95% CI [1.70, 1.80]), p95 2.56 ms; typed-character baseline p50 2.70 ms |
+| 3 | presence | [`w3-presence-20261105-024048-36d9`](runs/w3-presence-20261105-024048-36d9/summary.md) | 2026-11-05 | Cursor update, 2 people (loopback): p50 0.80 ms (95% CI [0.76, 0.84]), p95 1.11 ms; document-edit baseline p50 0.98 ms |
 
 ## All runs (newest first)
 
 | Run ID | Title | Started (UTC) | Duration |
 | --- | --- | --- | --- |
+| [`w3-browser-20261105-025304-567b`](runs/w3-browser-20261105-025304-567b/summary.md) | Week 3: live cursors in real browsers (latency + traffic) | 2026-11-05T07:53:04.697Z | 122.9s |
+| [`w3-presence-20261105-024048-36d9`](runs/w3-presence-20261105-024048-36d9/summary.md) | Week 3: presence (cursor) latency and wire cost | 2026-11-05T07:40:48.377Z | 456.2s |
 | [`w2-browser-20261104-191523-4c21`](runs/w2-browser-20261104-191523-4c21/summary.md) | Week 2: keystroke-to-screen latency between two browsers | 2026-11-05T00:15:23.958Z | 4.1s |
 | [`w1-browser-20261104-191452-84b2`](runs/w1-browser-20261104-191452-84b2/summary.md) | Week 1: page-ready times in headless Chromium | 2026-11-05T00:14:52.915Z | 3.8s |
 | [`w2-sync-20261104-190802-d2c7`](runs/w2-sync-20261104-190802-d2c7/summary.md) | Week 2: real-time sync latency, convergence and reconnect | 2026-11-05T00:08:02.868Z | 402.2s |

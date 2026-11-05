@@ -17,6 +17,8 @@ export interface ServerConfig {
   maxConnsPerRoom: number;
   /** Largest single WebSocket message accepted (bytes). */
   maxMessageBytes: number;
+  /** Largest presence (awareness) update accepted (bytes). Presence is tiny; anything bigger is abuse. */
+  maxAwarenessBytes: number;
   /** A client whose unsent buffer grows past this is considered stuck and is dropped (bytes). */
   maxBufferedBytes: number;
   /** How often we ping every socket to find dead connections (ms). */
@@ -24,6 +26,15 @@ export interface ServerConfig {
   /** If set, WebSocket upgrades whose Origin header is not in this list are refused. */
   allowedOrigins: string[] | null;
   logLevel: 'debug' | 'info' | 'warn' | 'error' | 'silent';
+  /** Code execution: 'auto' = enable if Docker is reachable, 'off' = never run code. */
+  sandbox: 'auto' | 'off';
+  runTimeoutMs: number;
+  runMemoryMb: number;
+  runCpus: number;
+  runPids: number;
+  runOutputBytes: number;
+  maxConcurrentRuns: number;
+  maxQueuedRuns: number;
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -61,10 +72,19 @@ export function loadConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     maxRooms: int('MAX_ROOMS', 1000),
     maxConnsPerRoom: int('MAX_CONNS_PER_ROOM', 100),
     maxMessageBytes: int('MAX_MESSAGE_BYTES', 2 * 1024 * 1024),
+    maxAwarenessBytes: int('MAX_AWARENESS_BYTES', 16 * 1024),
     maxBufferedBytes: int('MAX_BUFFERED_BYTES', 8 * 1024 * 1024),
     heartbeatMs: int('HEARTBEAT_MS', 30_000),
     allowedOrigins: origins ? origins.split(',').map((s) => s.trim()).filter(Boolean) : null,
     logLevel: (process.env.LOG_LEVEL as ServerConfig['logLevel']) ?? 'info',
+    sandbox: process.env.SANDBOX === 'off' ? 'off' : 'auto',
+    runTimeoutMs: int('RUN_TIMEOUT_MS', 10_000),
+    runMemoryMb: int('RUN_MEMORY_MB', 256),
+    runCpus: int('RUN_CPUS', 1),
+    runPids: int('RUN_PIDS', 64),
+    runOutputBytes: int('RUN_OUTPUT_BYTES', 64 * 1024),
+    maxConcurrentRuns: int('MAX_CONCURRENT_RUNS', 4),
+    maxQueuedRuns: int('MAX_QUEUED_RUNS', 16),
   };
   return { ...base, ...overrides };
 }

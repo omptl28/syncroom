@@ -1,11 +1,15 @@
-import { useState } from 'react';
-import { CodeEditor } from './CodeEditor';
-import { useCollab, type ConnectionStatus, type Peer } from '../lib/useCollab';
-import type { Identity } from '../lib/identity';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EditorView } from '@codemirror/view';
+import { CodeEditor } from './editor/CodeEditor';
+import { flashPeer, peerHeadIndex } from './editor/remotePresence';
+import { PeoplePanel } from './PeoplePanel';
+import { useCollab, type ConnectionStatus } from '../lib/useCollab';
+import { usePresence } from '../lib/usePresence';
+import { useRun } from '../lib/useRun';
+import { OutputPane } from './OutputPane';
 
 interface Props {
   roomId: string;
-  identity: Identity;
   navigate: (path: string) => void;
 }
 
@@ -15,9 +19,46 @@ const STATUS_LABEL: Record<ConnectionStatus, string> = {
   disconnected: 'Offline: edits are kept and will sync on reconnect',
 };
 
-export function RoomPage({ roomId, identity, navigate }: Props) {
-  const { session, status, hasSynced, peers } = useCollab(roomId, identity);
+export function RoomPage({ roomId, navigate }: Props) {
+  const { session, status, hasSynced, me, rename } = useCollab(roomId);
+  const peers = usePresence(session);
+  const runState = useRun(session);
+  const lang = 'python';
+  const canRun = status === 'connected' && runState.run?.status !== 'running' && Boolean(runState.sandbox?.available);
+
+  // Ctrl/⌘+Enter runs the file. Capture phase so it wins over the editor's own Mod-Enter binding.
+  const { start } = runState;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (canRun) start(lang, me.name);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [canRun, start, me.name]);
+  const viewRef = useRef<EditorView | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const onView = useCallback((v: EditorView | null) => {
+    viewRef.current = v;
+  }, []);
+
+  /** Scroll to a collaborator's cursor and re-show their name label (without moving my own cursor). */
+  const jumpTo = useCallback(
+    (clientId: number) => {
+      const view = viewRef.current;
+      if (!view || !session) return;
+      const index = peerHeadIndex(session.text, session.provider.awareness, clientId);
+      if (index === null) return;
+      view.dispatch({
+        effects: [EditorView.scrollIntoView(Math.min(index, view.state.doc.length), { y: 'center' }), flashPeer.of(clientId)],
+      });
+    },
+    [session],
+  );
 
   async function copyLink() {
     try {
@@ -45,7 +86,7 @@ export function RoomPage({ roomId, identity, navigate }: Props) {
           {copied ? 'Copied!' : 'Copy link'}
         </button>
         <div className="spacer" />
-        <PeerList peers={peers} />
+        <PeoplePanel peers={peers} myName={me.name} onRename={rename} onJump={jumpTo} />
         <span className={`status status-${status}`} data-testid="status" data-status={status} role="status">
           <span className="dot" aria-hidden />
           {STATUS_LABEL[status]}
@@ -55,7 +96,7 @@ export function RoomPage({ roomId, identity, navigate }: Props) {
       <main className="workspace">
         <section className="editor-pane" aria-label="Code editor">
           {session && hasSynced ? (
-            <CodeEditor text={session.text} awareness={session.provider.awareness} />
+            <CodeEditor text={session.text} awareness={session.provider.awareness} onView={onView} />
           ) : (
             // Wait for the first sync before showing the editor, so nobody types into an
             // empty document that is about to be replaced by the room's real contents.
@@ -63,40 +104,8 @@ export function RoomPage({ roomId, identity, navigate }: Props) {
           )}
         </section>
 
-        <aside className="output-pane" aria-label="Output">
-          <div className="pane-header">
-            <span>Output</span>
-            <button className="btn btn-sm" disabled title="Sandboxed code execution arrives in week 4">
-              ▶ Run
-            </button>
-          </div>
-          <pre className="output-body muted">
-            Running code lands in week 4 (Docker sandbox, output streamed to everyone in the room).
-          </pre>
-        </aside>
+        <OutputPane {...runState} myName={me.name} lang={lang} connected={status === 'connected'} />
       </main>
     </div>
   );
-}
-
-function PeerList({ peers }: { peers: Peer[] }) {
-  return (
-    <ul className="peers" aria-label={`${peers.length} people in this room`} data-testid="peers" data-count={peers.length}>
-      {peers.slice(0, 6).map((p) => (
-        <li key={p.clientId} className="peer" style={{ borderColor: p.color }} title={p.isMe ? `${p.name} (you)` : p.name}>
-          <span style={{ background: p.color }}>{initials(p.name)}</span>
-        </li>
-      ))}
-      {peers.length > 6 && <li className="peer more">+{peers.length - 6}</li>}
-    </ul>
-  );
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((w) => w[0] ?? '')
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 }

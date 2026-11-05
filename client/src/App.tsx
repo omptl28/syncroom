@@ -1,14 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Landing } from './components/Landing';
 import { parseRoute } from './lib/routes';
-import { loadIdentity } from './lib/identity';
-
 import { useRoomPageModule } from './lib/roomPageLoader';
-import type { Identity } from './lib/identity';
 
 export function App() {
   const [pathname, setPathname] = useState(window.location.pathname);
-  const identity = useMemo(() => loadIdentity(), []);
 
   useEffect(() => {
     const onPop = () => setPathname(window.location.pathname);
@@ -33,7 +29,7 @@ export function App() {
       return <Landing navigate={navigate} />;
     case 'room':
       // key={roomId}: switching rooms fully remounts, so no state leaks between rooms.
-      return <RoomRoute key={route.roomId} roomId={route.roomId} identity={identity} navigate={navigate} />;
+      return <RoomRoute key={route.roomId} roomId={route.roomId} navigate={navigate} />;
     default:
       return (
         <main className="landing">
@@ -53,7 +49,7 @@ export function App() {
  * The editor (CodeMirror + Yjs) is most of the JavaScript, so it is split into its own chunk
  * and loaded only when a room opens (see lib/roomPageLoader.ts for why this isn't React.lazy).
  */
-function RoomRoute(props: { roomId: string; identity: Identity; navigate: (path: string) => void }) {
+function RoomRoute(props: { roomId: string; navigate: (path: string) => void }) {
   const mod = useRoomPageModule();
   if (!mod) return <div className="editor-loading">Loading editor…</div>;
   return <mod.RoomPage {...props} />;

@@ -14,6 +14,9 @@ import {
 } from '../sync/messages.js';
 import { metrics } from '../metrics.js';
 import type { Logger } from '../log.js';
+import { MESSAGE_RUN, readClientRunMessage } from '../sync/runProtocol.js';
+import { RoomRunner } from './RoomRunner.js';
+import type { Sandbox } from '../sandbox/Sandbox.js';
 
 /** The shared text lives under this name inside the Y.Doc. Client and server must agree on it. */
 export const TEXT_KEY = 'code';
@@ -49,6 +52,9 @@ export const SEED_UPDATE: Uint8Array = (() => {
 
 export interface RoomOptions {
   maxBufferedBytes: number;
+  maxAwarenessBytes: number;
+  /** Code-execution sandbox shared by all rooms; null = running code is disabled. */
+  sandbox: Sandbox | null;
   log: Logger;
   /** Called whenever the last connection leaves (lets the manager schedule eviction). */
   onEmpty: (room: Room) => void;
@@ -68,6 +74,7 @@ export class Room {
   readonly conns = new Map<WebSocket, Set<number>>();
   readonly createdAt = Date.now();
   lastActiveAt = Date.now();
+  readonly runner: RoomRunner;
 
   constructor(
     readonly id: string,
@@ -86,6 +93,15 @@ export class Room {
 
     this.doc.on('update', this.onDocUpdate);
     this.awareness.on('update', this.onAwarenessUpdate);
+
+    this.runner = new RoomRunner(
+      opts.sandbox,
+      () => this.text,
+      (msg) => {
+        for (const ws of this.conns.keys()) this.send(ws, msg);
+      },
+      (ws, msg) => this.send(ws, msg),
+    );
   }
 
   get text(): string {
@@ -110,6 +126,7 @@ export class Room {
     // and sends its own step1, to which we reply with step2 (whatever it is missing).
     this.send(ws, encodeSyncStep1(this.doc));
     if (this.awareness.getStates().size > 0) this.send(ws, encodeAwareness(this.awareness));
+    this.runner.snapshotFor(ws); // show the current / last run's output to late joiners
   }
 
   removeConnection(ws: WebSocket): void {
@@ -152,11 +169,26 @@ export class Room {
           break;
         }
         case MESSAGE_AWARENESS: {
-          awarenessProtocol.applyAwarenessUpdate(this.awareness, decoding.readVarUint8Array(decoder), ws);
+          const update = decoding.readVarUint8Array(decoder);
+          metrics.awarenessMessagesIn++;
+          metrics.awarenessBytesIn += bytes.byteLength;
+          // Presence is a name, a color and two cursor positions: a few hundred bytes. A huge
+          // update would be re-broadcast to everyone, so drop it (but keep the connection).
+          if (update.byteLength > this.opts.maxAwarenessBytes) {
+            metrics.oversizedAwarenessDropped++;
+            break;
+          }
+          awarenessProtocol.applyAwarenessUpdate(this.awareness, update, ws);
           break;
         }
         case MESSAGE_QUERY_AWARENESS: {
           this.send(ws, encodeAwareness(this.awareness));
+          break;
+        }
+        case MESSAGE_RUN: {
+          const msg = readClientRunMessage(decoder);
+          if (msg) this.runner.handle_(ws, msg);
+          else metrics.malformedMessages++;
           break;
         }
         default:
@@ -196,7 +228,11 @@ export class Room {
     if (changed.length === 0) return;
     const msg = encodeAwareness(this.awareness, changed);
     for (const ws of this.conns.keys()) {
-      if (ws !== origin) this.send(ws, msg);
+      if (ws !== origin) {
+        metrics.awarenessMessagesOut++;
+        metrics.awarenessBytesOut += msg.byteLength;
+        this.send(ws, msg);
+      }
     }
   };
 
@@ -223,6 +259,7 @@ export class Room {
   }
 
   destroy(): void {
+    this.runner.destroy();
     for (const ws of this.conns.keys()) ws.close(1001, 'room closed');
     this.conns.clear();
     this.doc.off('update', this.onDocUpdate);

@@ -1,0 +1,3 @@
+Measurement,n,p50 ms,p50 95% CI,p95 ms,p95 95% CI,p99 ms
+Typed character → other browser (baseline),150,2.70,"[2.60, 2.90]",4.21,"[3.76, 4.70]",4.95
+Cursor move → other browser,150,1.80,"[1.70, 1.80]",2.56,"[2.36, 2.80]",3.10

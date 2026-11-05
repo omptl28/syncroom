@@ -1,6 +1,6 @@
 /**
  * Who am I in this room? A friendly random name and a cursor color.
- * No accounts yet: this is presence-only identity (week 3 lets people rename themselves).
+ * No accounts: this is presence-only identity. People can rename themselves (week 3).
  */
 export interface Identity {
   name: string;
@@ -44,6 +44,15 @@ export function loadIdentity(storage: Pick<Storage, 'getItem' | 'setItem'> | und
     /* private mode etc. */
   }
   return id;
+}
+
+/** Persist a changed identity (e.g. after a rename) for this tab. */
+export function saveIdentity(id: Identity, storage: Pick<Storage, 'setItem'> | undefined = safeSessionStorage()): void {
+  try {
+    storage?.setItem(STORAGE_KEY, JSON.stringify(id));
+  } catch {
+    /* storage blocked: the rename still applies for this session */
+  }
 }
 
 function safeSessionStorage(): Storage | undefined {

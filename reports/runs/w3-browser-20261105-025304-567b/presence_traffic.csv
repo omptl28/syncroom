@@ -1,0 +1,7 @@
+Scenario,Cursor throttle,reps,A presence msgs (mean),95% CI,A presence bytes,A document msgs,final cursor delivered,B presence msgs,actual ms between inputs
+typing 100 characters,50 ms,5,0.0,"[0.0, 0.0]",0,100.0,5/5,0.0,35.6
+typing 100 characters,none (baseline),5,0.0,"[0.0, 0.0]",0,100.0,5/5,0.0,35.5
+holding an arrow key (60 key presses),50 ms,5,45.4,"[44.7, 46.1]",10590,0.0,5/5,0.0,40.0
+holding an arrow key (60 key presses),none (baseline),5,61.0,"[61.0, 61.0]",14242,0.0,5/5,0.0,40.7
+drag-selecting 7 lines (60 mouse moves),50 ms,5,24.0,"[24.0, 24.0]",5594,0.0,5/5,0.0,33.8
+drag-selecting 7 lines (60 mouse moves),none (baseline),5,24.0,"[24.0, 24.0]",5599,0.0,5/5,0.0,33.8

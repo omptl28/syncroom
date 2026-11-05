@@ -8,7 +8,8 @@
     "week2": "tsx src/week2.ts",
     "index": "tsx src/indexReports.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "week3": "tsx src/week3.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
@@ -17,7 +18,9 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "lib0": "^0.2.119",
     "ws": "^8.22.1",
+    "y-protocols": "^1.0.7",
     "y-websocket": "^3.1.0",
     "yjs": "^13.6.33"
   }

@@ -7,7 +7,18 @@ export const metrics = {
   bytesIn: 0,
   bytesOut: 0,
   malformedMessages: 0,
+  /** Presence (awareness) traffic, counted separately from document sync. */
+  awarenessMessagesIn: 0,
+  awarenessBytesIn: 0,
+  awarenessMessagesOut: 0,
+  awarenessBytesOut: 0,
+  oversizedAwarenessDropped: 0,
   slowConsumersDropped: 0,
+  /** Code execution (week 4). */
+  runsStarted: 0,
+  runsFinished: 0,
+  runsTimedOut: 0,
+  runsOom: 0,
   roomsCreated: 0,
   roomsEvicted: 0,
 };

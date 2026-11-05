@@ -5,6 +5,7 @@ import { createLogger, type Logger } from './log.js';
 import { RoomManager } from './rooms/RoomManager.js';
 import { createApp } from './http/app.js';
 import { attachSyncServer } from './sync/wsServer.js';
+import { Sandbox } from './sandbox/Sandbox.js';
 
 export { TEXT_KEY, STARTER_CODE } from './rooms/Room.js';
 export { generateRoomId, isValidRoomId } from './rooms/roomId.js';
@@ -18,6 +19,7 @@ export interface RunningServer {
   wsUrl: string;
   port: number;
   rooms: RoomManager;
+  sandbox: Sandbox;
   config: ServerConfig;
   close: () => Promise<void>;
 }
@@ -29,13 +31,32 @@ export interface RunningServer {
 export async function startServer(overrides: Partial<ServerConfig> = {}, logger?: Logger): Promise<RunningServer> {
   const config = loadConfig(overrides);
   const log = logger ?? createLogger(config.logLevel);
+  const sandbox = new Sandbox(
+    {
+      timeoutMs: config.runTimeoutMs,
+      memoryMb: config.runMemoryMb,
+      cpus: config.runCpus,
+      pids: config.runPids,
+      outputBytes: config.runOutputBytes,
+      tmpfsMb: 16,
+    },
+    { maxConcurrent: config.maxConcurrentRuns, maxQueued: config.maxQueuedRuns, log, enabled: config.sandbox !== 'off' },
+  );
+  // Check Docker in the background (never block startup on it) and clear leftovers from a crash.
+  void (async () => {
+    const available = await sandbox.isAvailable();
+    const swept = await sandbox.sweepLeftovers();
+    log.info('sandbox status', { available, docker: sandbox.docker, sweptLeftovers: swept });
+  })();
   const rooms = new RoomManager({
     roomIdleTtlMs: config.roomIdleTtlMs,
     maxRooms: config.maxRooms,
     maxBufferedBytes: config.maxBufferedBytes,
+    maxAwarenessBytes: config.maxAwarenessBytes,
+    sandbox,
     log,
   });
-  const app = createApp(rooms, config);
+  const app = createApp(rooms, config, sandbox);
   const httpServer = http.createServer(app);
   const sync = attachSyncServer(httpServer, rooms, config, log);
 
@@ -52,6 +73,7 @@ export async function startServer(overrides: Partial<ServerConfig> = {}, logger?
     wsUrl: `ws://${shownHost}:${port}/ws`,
     port,
     rooms,
+    sandbox,
     config,
     close: async () => {
       sync.close();

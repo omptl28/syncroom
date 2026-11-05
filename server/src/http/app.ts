@@ -3,6 +3,8 @@ import express, { type Request, type Response, type NextFunction } from 'express
 import { generateRoomId, isValidRoomId } from '../rooms/roomId.js';
 import type { RoomManager } from '../rooms/RoomManager.js';
 import { TEXT_KEY } from '../rooms/Room.js';
+import type { Sandbox } from '../sandbox/Sandbox.js';
+import { LANGUAGES } from '../sandbox/languages.js';
 import { metrics } from '../metrics.js';
 import { VERSION, type ServerConfig } from '../config.js';
 
@@ -15,9 +17,10 @@ const startedAt = Date.now();
  *   POST /api/rooms         create a room, returns { id, url }
  *   GET  /api/rooms/:id     is this room live? how many people are in it?
  *   GET  /api/metrics       counters for debugging and benchmarks
+ *   GET  /api/sandbox       can this server run code? which languages? what limits?
  *   GET  /*                 the built React app (SPA fallback to index.html)
  */
-export function createApp(rooms: RoomManager, config: ServerConfig): express.Express {
+export function createApp(rooms: RoomManager, config: ServerConfig, sandbox?: Sandbox): express.Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // exactly one proxy hop (Render/Fly) in front of us
@@ -55,6 +58,19 @@ export function createApp(rooms: RoomManager, config: ServerConfig): express.Exp
       active: Boolean(room),
       connections: room?.connectionCount ?? 0,
       docChars: room ? room.doc.getText(TEXT_KEY).length : 0,
+    });
+  });
+
+  api.get('/sandbox', async (_req, res) => {
+    const available = sandbox ? await sandbox.isAvailable() : false;
+    res.json({
+      available,
+      running: sandbox?.running ?? 0,
+      queued: sandbox?.queued ?? 0,
+      languages: Object.values(LANGUAGES).map(({ id, label, fileName }) => ({ id, label, fileName })),
+      limits: sandbox
+        ? { timeoutMs: sandbox.limits.timeoutMs, memoryMb: sandbox.limits.memoryMb, cpus: sandbox.limits.cpus, outputBytes: sandbox.limits.outputBytes, network: false }
+        : null,
     });
   });
 

@@ -6,6 +6,7 @@
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import WebSocket from 'ws';
+import { sendOnlyOwnAwareness } from '../../client/src/lib/awarenessEcho.js';
 
 // Each y-websocket provider adds a process 'exit' listener (to announce "I left" on shutdown).
 // Benchmarks run dozens of providers in one process; raise the limit so Node doesn't warn.
@@ -44,12 +45,17 @@ export class YjsClient implements DocClient {
   readonly ytext = this.doc.getText('code');
   readonly provider: WebsocketProvider;
 
-  constructor(wsBase: string, room: string) {
+  /**
+   * @param opts.stockAwareness keep y-websocket's default of echoing everyone's presence back to
+   *   the server (the week-3 baseline). Default false = same behavior as the SyncRoom web app.
+   */
+  constructor(wsBase: string, room: string, opts: { stockAwareness?: boolean } = {}) {
     this.provider = new WebsocketProvider(wsBase, room, this.doc, {
       WebSocketPolyfill: WebSocket as unknown as typeof globalThis.WebSocket,
       disableBc: true, // force everything through the server (see server/test/helpers.ts)
       maxBackoffTime: 500,
     });
+    if (!opts.stockAwareness) sendOnlyOwnAwareness(this.provider as unknown as Parameters<typeof sendOnlyOwnAwareness>[0]);
   }
   text() {
     return this.ytext.toString();

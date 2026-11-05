@@ -569,3 +569,44 @@ npm run bench:week2    # week-2 benchmarks → reports/runs/w2-*
 - **p50 / p95**: the median and the 95th percentile (95% of samples are at or below it).
 - **95% CI**: a range that, by the method's construction, would contain the true value in 95% of repeated experiments.
 - **Baseline**: the reference system a number is compared against.
+
+---
+
+## 13. Week 3 addendum: presence (live cursors)
+
+**What's built.** Live carets + selections for everyone else, a who's-here panel (name, color,
+cursor line, away), rename, and jump-to-cursor. Files: `client/src/components/editor/remotePresence.ts`
+(the CodeMirror extension), `client/src/lib/{presence,usePresence,awarenessEcho}.ts`,
+`client/src/components/PeoplePanel.tsx`, server counters + caps in `server/src/rooms/Room.ts`.
+
+**How a cursor travels.**
+1. You move the cursor → CodeMirror fires an update → `remotePresence` converts your selection to two
+   **Yjs relative positions** ("just before the character with ID (client 3851, clock 17)").
+2. If they differ from what was last sent, they go through a **leading + trailing throttle** (50 ms):
+   a lone move is sent instantly; a burst sends at most one per 50 ms; the final position always goes.
+3. `awareness.setLocalStateField('cursor', …)` → the provider sends a type-1 message (≈241 bytes).
+4. The server applies it to the room's Awareness and forwards it to the other N−1 people.
+5. Each receiver's `remotePresence` turns the relative positions back into document offsets
+   (`createAbsolutePositionFromRelativePosition`) and draws a caret widget + selection marks.
+
+**Nuances (week 3)**
+22. **Relative positions, not offsets.** An offset ("character 42") goes stale the moment someone types
+    above it; a relative position stays glued to the same character. Typing at your own cursor doesn't
+    change its relative position (it's anchored to the character *after* the cursor), so **typing sends
+    zero presence messages** (measured).
+23. **The presence echo.** Stock y-websocket re-sends every presence update it *receives* back to the
+    server, so in a room of N each update hits the server N times (measured: 50× at 50 people; idle
+    traffic 36.9 → 3.7 msgs/person/min after the fix). `awarenessEcho.ts` swaps the provider's
+    handler for one that only sends our own state. It touches a y-websocket internal and falls back to
+    stock behavior if that internal disappears.
+24. **Widget equality decides re-rendering.** CodeMirror reuses a widget's DOM when `eq()` says it's
+    the same. The library compared colors only (stale names after a rename); ours compares name, color,
+    away and a per-move version, and a new version means a fresh DOM, which restarts the label's fade-in.
+25. **Remote carets must not eat clicks.** `pointer-events: none` on the caret: otherwise you can't click or
+    drag-select where someone else's cursor is (found by the drag benchmark, regression-tested).
+26. **Only broadcast while focused.** A background tab doesn't publish selection changes, so it doesn't
+    "steal" attention; "away" is published separately from the Page Visibility API.
+27. **Presence is capped server-side** (16 KB per update, dropped not disconnected) because the server
+    re-broadcasts it to everyone.
+28. **Rename without reconnecting.** Identity lives in a ref inside `useCollab`, not as an effect
+    dependency; changing it would otherwise tear down and reopen the WebSocket.

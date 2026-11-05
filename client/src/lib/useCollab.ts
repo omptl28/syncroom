@@ -1,20 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { SYNC_URL } from './config';
-import type { Identity } from './identity';
+import { loadIdentity, saveIdentity, type Identity } from './identity';
+import { sanitizeName } from './presence';
+import { sendOnlyOwnAwareness } from './awarenessEcho';
 
 /** Name of the shared text inside the Y.Doc. Must match the server's TEXT_KEY. */
 export const TEXT_KEY = 'code';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected';
-
-export interface Peer {
-  clientId: number;
-  name: string;
-  color: string;
-  isMe: boolean;
-}
 
 export interface CollabSession {
   doc: Y.Doc;
@@ -27,7 +22,10 @@ export interface CollabState {
   status: ConnectionStatus;
   /** True once the first full sync with the server has finished. */
   hasSynced: boolean;
-  peers: Peer[];
+  /** My current identity (name + color). */
+  me: Identity;
+  /** Change my display name everywhere, without reconnecting. Returns false if the name is unusable. */
+  rename: (name: string) => boolean;
 }
 
 declare global {
@@ -43,9 +41,18 @@ declare global {
  * Lifecycle: created when the room page mounts, destroyed when it unmounts or the room
  * changes. React StrictMode mounts twice in dev, which simply opens and closes one extra
  * connection; the cleanup below makes that harmless.
+ *
+ * Identity lives here (not as an effect dependency) so a rename updates awareness in place
+ * instead of tearing down and reopening the connection.
  */
-export function useCollab(roomId: string, identity: Identity): CollabState {
-  const [state, setState] = useState<CollabState>({ session: null, status: 'connecting', hasSynced: false, peers: [] });
+export function useCollab(roomId: string): CollabState {
+  const [me, setMe] = useState<Identity>(() => loadIdentity());
+  const meRef = useRef(me);
+  const [state, setState] = useState<Omit<CollabState, 'me' | 'rename'>>({
+    session: null,
+    status: 'connecting',
+    hasSynced: false,
+  });
 
   useEffect(() => {
     const doc = new Y.Doc();
@@ -59,40 +66,49 @@ export function useCollab(roomId: string, identity: Identity): CollabState {
       maxBackoffTime: 2500,
     });
     const { awareness } = provider;
-    awareness.setLocalStateField('user', identity);
+    // Don't re-send other people's presence to the server (stock y-websocket does; see awarenessEcho.ts).
+    const restoreEcho = sendOnlyOwnAwareness(provider as unknown as Parameters<typeof sendOnlyOwnAwareness>[0]);
+    awareness.setLocalStateField('user', meRef.current);
+    awareness.setLocalStateField('away', document.visibilityState === 'hidden');
 
     const session: CollabSession = { doc, text, provider };
     window.__syncroom = session;
 
-    const readPeers = (): Peer[] => {
-      const peers: Peer[] = [];
-      awareness.getStates().forEach((s, clientId) => {
-        const user = (s as { user?: Partial<Identity> }).user;
-        if (user?.name) {
-          peers.push({ clientId, name: user.name, color: user.color ?? '#888', isMe: clientId === doc.clientID });
-        }
-      });
-      return peers.sort((a, b) => Number(b.isMe) - Number(a.isMe) || a.clientId - b.clientId);
-    };
-
     const onStatus = ({ status }: { status: ConnectionStatus }) => setState((s) => ({ ...s, status }));
     const onSync = (isSynced: boolean) => setState((s) => ({ ...s, hasSynced: s.hasSynced || isSynced }));
-    const onAwareness = () => setState((s) => ({ ...s, peers: readPeers() }));
+    // "Away" = this tab is hidden (switched tab, minimized). Others see a dimmed cursor.
+    const onVisibility = () => awareness.setLocalStateField('away', document.visibilityState === 'hidden');
 
     provider.on('status', onStatus);
     provider.on('sync', onSync);
-    awareness.on('change', onAwareness);
-    setState({ session, status: 'connecting', hasSynced: false, peers: readPeers() });
+    document.addEventListener('visibilitychange', onVisibility);
+    setState({ session, status: 'connecting', hasSynced: false });
 
     return () => {
       provider.off('status', onStatus);
       provider.off('sync', onSync);
-      awareness.off('change', onAwareness);
+      document.removeEventListener('visibilitychange', onVisibility);
+      restoreEcho();
       provider.destroy(); // also tells the room our presence is gone
       doc.destroy();
       if (window.__syncroom === session) delete window.__syncroom;
     };
-  }, [roomId, identity]);
+  }, [roomId]);
 
-  return state;
+  const { session } = state;
+  const rename = useCallback(
+    (raw: string): boolean => {
+      const name = sanitizeName(raw);
+      if (!name) return false;
+      const next = { ...meRef.current, name };
+      meRef.current = next;
+      setMe(next);
+      saveIdentity(next);
+      session?.provider.awareness.setLocalStateField('user', next);
+      return true;
+    },
+    [session],
+  );
+
+  return { ...state, me, rename };
 }

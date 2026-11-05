@@ -1,11 +1,14 @@
 import { Room } from './Room.js';
 import { metrics } from '../metrics.js';
 import type { Logger } from '../log.js';
+import type { Sandbox } from '../sandbox/Sandbox.js';
 
 export interface RoomManagerOptions {
   roomIdleTtlMs: number;
   maxRooms: number;
   maxBufferedBytes: number;
+  maxAwarenessBytes: number;
+  sandbox: Sandbox | null;
   log: Logger;
 }
 
@@ -43,6 +46,8 @@ export class RoomManager {
     }
     const room = new Room(id, {
       maxBufferedBytes: this.opts.maxBufferedBytes,
+      maxAwarenessBytes: this.opts.maxAwarenessBytes,
+      sandbox: this.opts.sandbox,
       log: this.opts.log,
       onEmpty: (r) => this.scheduleEviction(r),
     });
@@ -57,6 +62,7 @@ export class RoomManager {
     const timer = setTimeout(() => {
       this.evictionTimers.delete(room.id);
       if (room.connectionCount > 0) return; // someone came back in the meantime
+      if (room.runner.isRunning) return this.scheduleEviction(room); // let an active run finish
       room.destroy();
       this.rooms.delete(room.id);
       metrics.roomsEvicted++;
