@@ -1,0 +1,4 @@
+System,n,first output p50 ms,p50 95% CI,first output p95 ms,total p50 ms,total p50 95% CI,total p95 ms
+"Local process on the host, no isolation (baseline 1)",40,32,"[31, 32]",33,34,"[34, 34]",36
+"Raw `docker run` CLI, same flags (baseline 2)",40,93,"[91, 95]",100,110,"[107, 112]",117
+SyncRoom: Run press → client (WebSocket + server + sandbox),40,92,"[90, 94]",97,120,"[115, 123]",126

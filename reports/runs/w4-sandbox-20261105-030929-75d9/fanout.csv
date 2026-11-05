@@ -1,0 +1,2 @@
+Metric,p50 ms,95% CI,p95 ms
+first-output spread across 10 clients,0.11,"[0.11, 0.13]",0.14

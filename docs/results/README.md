@@ -12,8 +12,8 @@ Generated benchmark output (tables, CSVs, charts, raw JSON) lives in
 | 1 | React app + editor, room URLs, basic backend, deploy | ✅ Built & verified · ⚠️ live deploy pending | [WEEK1_RESULTS.md](WEEK1_RESULTS.md) |
 | 2 | Real-time sync: Yjs CRDT over WebSockets | ✅ Done | [WEEK2_RESULTS.md](WEEK2_RESULTS.md) |
 | 3 | Presence: live cursors, selections, who's here | ✅ Done | [WEEK3_RESULTS.md](WEEK3_RESULTS.md) |
-| 4 | Docker code-execution sandbox + streamed output | 🟡 In progress (sandbox + isolation tests working) | — |
-| 5 | Postgres persistence, reconnect, second language | ⬜ Not started | — |
+| 4 | Docker code-execution sandbox + streamed output | ✅ Done (local Docker; hosted sandbox needs a VM, see open items) | [WEEK4_RESULTS.md](WEEK4_RESULTS.md) |
+| 5 | Postgres persistence, reconnect, second language | 🟡 In progress | — |
 | 6 | Polish, deployed benchmarks, README, demo | ⬜ Not started | — |
 
 Legend: ✅ done · ⚠️ done with an outstanding item · 🟡 partially started · ⬜ not started.

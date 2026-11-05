@@ -1,0 +1,13 @@
+{
+  "runId": "w4-browser-20261105-030852-f586",
+  "week": 4,
+  "kind": "browser",
+  "title": "Week 4: Run click → output in another browser",
+  "startedAt": "2026-11-05T08:08:52.328Z",
+  "headline": [
+    "Run click → output in the OTHER browser p50 90 ms (95% CI [88, 92]), p95 96 ms; clicker's own pane p50 90 ms"
+  ],
+  "command": "week4.browser.ts",
+  "finishedAt": "2026-11-05T08:09:14.186Z",
+  "durationS": 21.9
+}

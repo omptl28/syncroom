@@ -9,7 +9,8 @@
     "index": "tsx src/indexReports.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "week3": "tsx src/week3.ts"
+    "week3": "tsx src/week3.ts",
+    "week4": "tsx src/week4.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

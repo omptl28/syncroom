@@ -1,0 +1,3 @@
+Measurement,n,p50 ms,p50 95% CI,p95 ms,p95 95% CI,max ms
+Clicker’s own pane (baseline),25,90.1,"[87.8, 92.1]",96.1,"[93.0, 97.0]",97.0
+Other person’s pane,25,90.3,"[87.9, 92.1]",96.3,"[93.1, 97.3]",97.3

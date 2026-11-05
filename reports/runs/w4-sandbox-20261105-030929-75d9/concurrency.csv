@@ -1,0 +1,5 @@
+Metric,value
+runs finished OK,8/8
+"single run alone (baseline), total ms",1153
+8 concurrent: makespan ms,2324
+8 concurrent: per-run total ms (min / median / max),1157 / 1739 / 2318

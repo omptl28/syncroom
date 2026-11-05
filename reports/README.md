@@ -13,11 +13,15 @@ Each run lives in `runs/<runId>/` with `summary.md` (tables + charts), `results.
 | 2 | sync | [`w2-sync-20261104-190802-d2c7`](runs/w2-sync-20261104-190802-d2c7/summary.md) | 2026-11-04 | 2-person sync latency (loopback): p50 0.93 ms (95% CI [0.89, 0.97]), p95 1.28 ms (95% CI [1.25, 1.36]); raw-relay baseline p50 0.44 ms |
 | 3 | browser | [`w3-browser-20261105-025304-567b`](runs/w3-browser-20261105-025304-567b/summary.md) | 2026-11-05 | Cursor move → other browser p50 1.80 ms (95% CI [1.70, 1.80]), p95 2.56 ms; typed-character baseline p50 2.70 ms |
 | 3 | presence | [`w3-presence-20261105-024048-36d9`](runs/w3-presence-20261105-024048-36d9/summary.md) | 2026-11-05 | Cursor update, 2 people (loopback): p50 0.80 ms (95% CI [0.76, 0.84]), p95 1.11 ms; document-edit baseline p50 0.98 ms |
+| 4 | browser | [`w4-browser-20261105-030852-f586`](runs/w4-browser-20261105-030852-f586/summary.md) | 2026-11-05 | Run click → output in the OTHER browser p50 90 ms (95% CI [88, 92]), p95 96 ms; clicker's own pane p50 90 ms |
+| 4 | sandbox | [`w4-sandbox-20261105-030929-75d9`](runs/w4-sandbox-20261105-030929-75d9/summary.md) | 2026-11-05 | Run → first output p50 92 ms (95% CI [90, 94]), total p50 120 ms; raw docker run baseline 93 ms; unisolated local process 32 ms (total 34 ms) |
 
 ## All runs (newest first)
 
 | Run ID | Title | Started (UTC) | Duration |
 | --- | --- | --- | --- |
+| [`w4-sandbox-20261105-030929-75d9`](runs/w4-sandbox-20261105-030929-75d9/summary.md) | Week 4: sandboxed code execution | 2026-11-05T08:09:29.817Z | 198.6s |
+| [`w4-browser-20261105-030852-f586`](runs/w4-browser-20261105-030852-f586/summary.md) | Week 4: Run click → output in another browser | 2026-11-05T08:08:52.328Z | 21.9s |
 | [`w3-browser-20261105-025304-567b`](runs/w3-browser-20261105-025304-567b/summary.md) | Week 3: live cursors in real browsers (latency + traffic) | 2026-11-05T07:53:04.697Z | 122.9s |
 | [`w3-presence-20261105-024048-36d9`](runs/w3-presence-20261105-024048-36d9/summary.md) | Week 3: presence (cursor) latency and wire cost | 2026-11-05T07:40:48.377Z | 456.2s |
 | [`w2-browser-20261104-191523-4c21`](runs/w2-browser-20261104-191523-4c21/summary.md) | Week 2: keystroke-to-screen latency between two browsers | 2026-11-05T00:15:23.958Z | 4.1s |

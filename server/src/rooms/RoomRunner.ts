@@ -25,7 +25,7 @@ export interface RunSnapshot {
   result: (RunResult & { truncated: boolean }) | null;
 }
 
-/** Output is broadcast in small batches rather than per chunk: fewer messages, same feel. */
+/** During bursts, output is broadcast in small batches rather than per chunk: fewer messages, same feel. */
 const FLUSH_MS = 15;
 /** Minimum gap between run requests from one connection (stops Run-button spamming). */
 const MIN_REQUEST_GAP_MS = 500;
@@ -35,6 +35,7 @@ export class RoomRunner {
   private handle: RunHandle | null = null;
   private pending: OutputChunk[] = [];
   private flushTimer: NodeJS.Timeout | null = null;
+  private lastFlushAt = 0;
   private readonly lastRequest = new WeakMap<WebSocket, number>();
 
   constructor(
@@ -98,6 +99,9 @@ export class RoomRunner {
     const last = this.pending.at(-1);
     if (last && last.s === chunk.s) last.d += chunk.d;
     else this.pending.push({ ...chunk });
+    // Leading edge: the first output after a quiet spell goes out immediately (no added latency);
+    // during a burst, chunks are merged and sent at most every FLUSH_MS.
+    if (!this.flushTimer && Date.now() - this.lastFlushAt >= FLUSH_MS) return this.flush();
     this.flushTimer ??= setTimeout(() => this.flush(), FLUSH_MS);
   }
 
@@ -106,6 +110,7 @@ export class RoomRunner {
     this.flushTimer = null;
     const run = this.current;
     if (!run || this.pending.length === 0) return;
+    this.lastFlushAt = Date.now();
     for (const chunk of this.pending.splice(0)) {
       const last = run.output.at(-1);
       if (last && last.s === chunk.s) last.d += chunk.d;

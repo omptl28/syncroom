@@ -610,3 +610,55 @@ cursor line, away), rename, and jump-to-cursor. Files: `client/src/components/ed
     re-broadcasts it to everyone.
 28. **Rename without reconnecting.** Identity lives in a ref inside `useCollab`, not as an effect
     dependency; changing it would otherwise tear down and reopen the WebSocket.
+
+---
+
+## 14. Week 4 addendum: running code safely
+
+**The rule:** user code never runs in the sync server's process or on the host. It runs in a fresh
+Docker container per run, which is destroyed afterwards. If Docker isn't reachable, Run is refused.
+
+**Path of a run.**
+```mermaid
+sequenceDiagram
+  participant A as Browser A (Run)
+  participant S as Room (server)
+  participant D as Docker (Colima VM)
+  participant B as Browser B
+  A->>S: type-4 {t:'run', lang, by}
+  S->>S: one run per room? queue slot? take the SERVER's copy of the code
+  S->>D: docker run -i --network none --memory … python -u -   (code on stdin)
+  S-->>A: {t:'start', by, label}
+  S-->>B: {t:'start', …}
+  D-->>S: stdout/stderr bytes (UTF-8 decoded, capped)
+  S-->>A: {t:'out', s:'o', d:'…'}  (first chunk at once, then ≤1 batch/15 ms)
+  S-->>B: {t:'out', …}
+  D-->>S: exit → docker inspect (OOMKilled?) → docker rm -f
+  S-->>A: {t:'exit', reason, exitCode, durationMs}
+  S-->>B: {t:'exit', …}
+```
+
+**Why each flag** (`server/src/sandbox/Sandbox.ts`): `--network none` (no exfiltration or scanning),
+`--memory` = `--memory-swap` (hard RAM cap, no swap), `--cpus` (can't starve the server),
+`--pids-limit` (fork bombs hit a wall), `--read-only` + `--tmpfs /tmp` (can't modify the image;
+scratch space is RAM-backed and tiny), `--user 65534` (nobody), `--cap-drop ALL` +
+`no-new-privileges` (no privileged syscalls, no setuid escalation), `--ulimit nofile`, plus a
+wall-clock timeout and an output cap enforced by the server.
+
+**Nuances (week 4)**
+29. **Kill the container, not the CLI.** Killing the `docker run` process leaves the container running;
+    the timeout calls `docker kill <name>`.
+30. **OOM vs killed.** Both exit 137. Only Docker's `State.OOMKilled` flag tells them apart (verified on Colima).
+31. **Sweep only stale leftovers.** Several servers may share one Docker host; a blanket cleanup at
+    startup killed other servers' live runs. Containers carry a start-time label; only ones older than
+    the time limit + 60 s are swept.
+32. **Run the server's copy of the code.** The merged document on the server is the one everyone
+    shares; a client-supplied copy could differ.
+33. **Output is ephemeral.** It rides the room socket as message type 4 (a custom entry in
+    y-websocket's per-provider `messageHandlers`), is kept in memory for late joiners, and never
+    enters the Y.Doc.
+34. **Decode UTF-8 per stream** (`StringDecoder`) so a multi-byte character split across chunks isn't mangled.
+35. **Benchmark fairness with VMs.** The Docker VM starts containers ~30 ms slower after idling; equal
+    idle gaps before every measured system are required for a fair comparison.
+36. **Headless Docker on macOS without admin rights:** docker CLI + Lima + Colima in `~/.local/bin`, VM via
+    Apple's Virtualization.framework (`--vm-type vz`). After a reboot: `colima start`.

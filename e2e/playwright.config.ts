@@ -21,7 +21,7 @@ export default defineConfig({
   webServer: {
     command: 'node ../server/dist/index.js',
     url: `http://127.0.0.1:${PORT}/api/health`,
-    env: { PORT: String(PORT), HOST: '127.0.0.1', LOG_LEVEL: 'warn' },
+    env: { PORT: String(PORT), HOST: '127.0.0.1', LOG_LEVEL: 'warn', RUN_TIMEOUT_MS: '3000' },
     reuseExistingServer: false,
     timeout: 20_000,
   },
