@@ -1,0 +1,3 @@
+Metric,value,95% CI (Wilson)
+Trials converged (all clients + late joiner identical),10/10,"[72.2%, 100.0%]"
+Edits kept (pooled),625/625,"[99.39%, 100.00%]"

@@ -35,6 +35,13 @@ export interface ServerConfig {
   runOutputBytes: number;
   maxConcurrentRuns: number;
   maxQueuedRuns: number;
+  /** Postgres connection string; unset = in-memory store (rooms survive eviction, not restarts). */
+  databaseUrl: string | null;
+  /** Redis connection string; set it to run several server instances for the same rooms. */
+  redisUrl: string | null;
+  persistDebounceMs: number;
+  persistMaxPending: number;
+  compactEvery: number;
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -85,6 +92,11 @@ export function loadConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     runOutputBytes: int('RUN_OUTPUT_BYTES', 64 * 1024),
     maxConcurrentRuns: int('MAX_CONCURRENT_RUNS', 4),
     maxQueuedRuns: int('MAX_QUEUED_RUNS', 16),
+    databaseUrl: process.env.DATABASE_URL || null,
+    redisUrl: process.env.REDIS_URL || null,
+    persistDebounceMs: int('PERSIST_DEBOUNCE_MS', 50),
+    persistMaxPending: int('PERSIST_MAX_PENDING', 100),
+    compactEvery: int('COMPACT_EVERY', 100),
   };
   return { ...base, ...overrides };
 }

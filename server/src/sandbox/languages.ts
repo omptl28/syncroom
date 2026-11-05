@@ -24,6 +24,16 @@ export const LANGUAGES: Record<string, Language> = {
     env: { PYTHONDONTWRITEBYTECODE: '1', PYTHONIOENCODING: 'utf-8' },
     fileName: 'main.py',
   },
+  javascript: {
+    id: 'javascript',
+    label: 'JavaScript (Node 24)',
+    image: 'node:24-slim',
+    // `node -` reads the program from stdin. Node flushes console.log immediately for pipes.
+    cmd: ['node', '-'],
+    // No npm, no update checks, nothing that would try to reach the network or write to $HOME.
+    env: { NODE_ENV: 'production', NO_UPDATE_NOTIFIER: '1', HOME: '/tmp' },
+    fileName: 'main.js',
+  },
 };
 
 export const DEFAULT_LANGUAGE = 'python';

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import type { ExitReason, RunState } from '../lib/useRun';
+import { LANGUAGES, type LanguageId } from '../lib/useRoomLanguage';
 
 interface Props extends RunState {
   myName: string;
-  lang: string;
+  lang: LanguageId;
+  onLanguage: (id: LanguageId) => void;
   connected: boolean;
 }
 
@@ -37,11 +39,11 @@ export function exitText(reason: ExitReason, exitCode: number | null, limits: { 
 }
 
 /** The shared output panel: everyone in the room sees the same run, live. */
-export function OutputPane({ run, busy, sandbox, start, stop, myName, lang, connected }: Props) {
+export function OutputPane({ run, busy, sandbox, start, stop, myName, lang, onLanguage, connected }: Props) {
   const bodyRef = useRef<HTMLPreElement>(null);
   const running = run?.status === 'running';
   const canRun = Boolean(sandbox?.available) && connected && !running;
-  const langInfo = sandbox?.languages.find((l) => l.id === lang);
+  const available = new Set(sandbox?.languages.map((l) => l.id) ?? []);
 
   // Keep the newest output in view while it streams.
   useEffect(() => {
@@ -56,11 +58,26 @@ export function OutputPane({ run, busy, sandbox, start, stop, myName, lang, conn
   return (
     <aside className="output-pane" aria-label="Output">
       <div className="pane-header">
-        <span>
-          Output{' '}
-          <span className="muted lang-label" title={limitsTitle}>
-            {langInfo ? `· ${langInfo.label}` : ''}
-          </span>
+        <span className="pane-title">
+          Output
+          <label className="sr-only" htmlFor="lang-select">
+            Room language
+          </label>
+          <select
+            id="lang-select"
+            className="lang-select"
+            value={lang}
+            onChange={(e) => onLanguage(e.target.value as LanguageId)}
+            disabled={running}
+            title="Language for everyone in this room"
+            data-testid="language"
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.id} value={l.id} disabled={sandbox !== null && !available.has(l.id)}>
+                {l.label}
+              </option>
+            ))}
+          </select>
         </span>
         {running ? (
           <button className="btn btn-sm btn-stop" onClick={stop} data-testid="stop">

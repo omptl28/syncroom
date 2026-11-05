@@ -15,11 +15,13 @@ Each run lives in `runs/<runId>/` with `summary.md` (tables + charts), `results.
 | 3 | presence | [`w3-presence-20261105-024048-36d9`](runs/w3-presence-20261105-024048-36d9/summary.md) | 2026-11-05 | Cursor update, 2 people (loopback): p50 0.80 ms (95% CI [0.76, 0.84]), p95 1.11 ms; document-edit baseline p50 0.98 ms |
 | 4 | browser | [`w4-browser-20261105-030852-f586`](runs/w4-browser-20261105-030852-f586/summary.md) | 2026-11-05 | Run click → output in the OTHER browser p50 90 ms (95% CI [88, 92]), p95 96 ms; clicker's own pane p50 90 ms |
 | 4 | sandbox | [`w4-sandbox-20261105-030929-75d9`](runs/w4-sandbox-20261105-030929-75d9/summary.md) | 2026-11-05 | Run → first output p50 92 ms (95% CI [90, 94]), total p50 120 ms; raw docker run baseline 93 ms; unisolated local process 32 ms (total 34 ms) |
+| 5 | persistence | [`w5-persistence-20261105-032525-c354`](runs/w5-persistence-20261105-032525-c354/summary.md) | 2026-11-05 | Saving to Postgres doesn't slow live sync: edit p50 0.85 ms (95% CI [0.81, 0.89]) vs in-memory 0.91 ms ([0.87, 0.94]) |
 
 ## All runs (newest first)
 
 | Run ID | Title | Started (UTC) | Duration |
 | --- | --- | --- | --- |
+| [`w5-persistence-20261105-032525-c354`](runs/w5-persistence-20261105-032525-c354/summary.md) | Week 5: persistence, restarts, multiple instances, second language | 2026-11-05T08:25:25.472Z | 126.1s |
 | [`w4-sandbox-20261105-030929-75d9`](runs/w4-sandbox-20261105-030929-75d9/summary.md) | Week 4: sandboxed code execution | 2026-11-05T08:09:29.817Z | 198.6s |
 | [`w4-browser-20261105-030852-f586`](runs/w4-browser-20261105-030852-f586/summary.md) | Week 4: Run click → output in another browser | 2026-11-05T08:08:52.328Z | 21.9s |
 | [`w3-browser-20261105-025304-567b`](runs/w3-browser-20261105-025304-567b/summary.md) | Week 3: live cursors in real browsers (latency + traffic) | 2026-11-05T07:53:04.697Z | 122.9s |

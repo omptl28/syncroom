@@ -6,6 +6,8 @@ import { RoomManager } from './rooms/RoomManager.js';
 import { createApp } from './http/app.js';
 import { attachSyncServer } from './sync/wsServer.js';
 import { Sandbox } from './sandbox/Sandbox.js';
+import { MemoryStore, PostgresStore, type RoomStore } from './persistence/RoomStore.js';
+import { RedisBus } from './scale/RedisBus.js';
 
 export { TEXT_KEY, STARTER_CODE } from './rooms/Room.js';
 export { generateRoomId, isValidRoomId } from './rooms/roomId.js';
@@ -20,6 +22,7 @@ export interface RunningServer {
   port: number;
   rooms: RoomManager;
   sandbox: Sandbox;
+  store: RoomStore;
   config: ServerConfig;
   close: () => Promise<void>;
 }
@@ -48,12 +51,19 @@ export async function startServer(overrides: Partial<ServerConfig> = {}, logger?
     const swept = await sandbox.sweepLeftovers();
     log.info('sandbox status', { available, docker: sandbox.docker, sweptLeftovers: swept });
   })();
+  // Explicitly configured storage must work: fail loudly at startup rather than silently losing data.
+  const store: RoomStore = config.databaseUrl ? await PostgresStore.connect(config.databaseUrl) : new MemoryStore();
+  const bus = config.redisUrl ? await RedisBus.connect(config.redisUrl, config.runTimeoutMs + 15_000, log) : null;
+  log.info('room store', { kind: store.kind, multiInstance: Boolean(bus) });
   const rooms = new RoomManager({
     roomIdleTtlMs: config.roomIdleTtlMs,
     maxRooms: config.maxRooms,
     maxBufferedBytes: config.maxBufferedBytes,
     maxAwarenessBytes: config.maxAwarenessBytes,
     sandbox,
+    store,
+    persistence: { debounceMs: config.persistDebounceMs, maxPending: config.persistMaxPending, compactEvery: config.compactEvery },
+    bus,
     log,
   });
   const app = createApp(rooms, config, sandbox);
@@ -74,10 +84,13 @@ export async function startServer(overrides: Partial<ServerConfig> = {}, logger?
     port,
     rooms,
     sandbox,
+    store,
     config,
     close: async () => {
-      sync.close();
-      rooms.destroyAll();
+      sync.close(); // stop accepting + drop sockets (clients will reconnect elsewhere / later)
+      await rooms.closeAll(); // save every room
+      await bus?.close();
+      await store.close();
       httpServer.closeAllConnections();
       await new Promise<void>((resolve) => httpServer.close(() => resolve()));
     },

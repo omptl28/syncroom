@@ -35,7 +35,7 @@ export function createApp(rooms: RoomManager, config: ServerConfig, sandbox?: Sa
   api.use(express.json({ limit: '16kb' }));
 
   api.get('/health', (_req, res) => {
-    res.json({ status: 'ok', version: VERSION, uptimeS: Math.round((Date.now() - startedAt) / 1000), ...rooms.stats() });
+    res.json({ status: 'ok', version: VERSION, uptimeS: Math.round((Date.now() - startedAt) / 1000), store: rooms.storeKind, ...rooms.stats() });
   });
 
   api.post('/rooms', (_req, res) => {

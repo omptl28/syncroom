@@ -17,9 +17,12 @@ import type { Logger } from '../log.js';
 import { MESSAGE_RUN, readClientRunMessage } from '../sync/runProtocol.js';
 import { RoomRunner } from './RoomRunner.js';
 import type { Sandbox } from '../sandbox/Sandbox.js';
+import { DEFAULT_LANGUAGE } from '../sandbox/languages.js';
 
 /** The shared text lives under this name inside the Y.Doc. Client and server must agree on it. */
 export const TEXT_KEY = 'code';
+/** Room settings shared through the document (currently: { language }). */
+export const META_KEY = 'meta';
 
 export const STARTER_CODE = `# Welcome to SyncRoom!
 # Share this page's URL. Everyone with the link edits this file together, live.
@@ -81,11 +84,10 @@ export class Room {
     private readonly opts: RoomOptions,
   ) {
     this.doc = new Y.Doc({ gc: true });
-    // Seed the starter code HERE, on the server. If each browser seeded an empty document
-    // itself, two people opening a new room together would each insert the template and
-    // the CRDT would (correctly!) keep both copies -> duplicated text. See SEED_UPDATE for
-    // why the seed is a fixed, pre-built update rather than a fresh insert.
-    Y.applyUpdate(this.doc, SEED_UPDATE);
+    // The document starts EMPTY here. RoomManager fills it before anyone connects: from the
+    // store for an existing room, or with SEED_UPDATE for a new one. Seeding happens on the
+    // server: if each browser seeded an empty document itself, two people opening a new room
+    // together would each insert the template and the CRDT would (correctly!) keep both copies.
 
     this.awareness = new awarenessProtocol.Awareness(this.doc);
     // The server is not a participant, so it publishes no presence of its own.
@@ -97,6 +99,7 @@ export class Room {
     this.runner = new RoomRunner(
       opts.sandbox,
       () => this.text,
+      () => this.language,
       (msg) => {
         for (const ws of this.conns.keys()) this.send(ws, msg);
       },
@@ -106,6 +109,12 @@ export class Room {
 
   get text(): string {
     return this.doc.getText(TEXT_KEY).toString();
+  }
+
+  /** The room's language lives IN the shared document (Y.Map "meta"), so it syncs and persists like code. */
+  get language(): string {
+    const v = this.doc.getMap(META_KEY).get('language');
+    return typeof v === 'string' ? v : DEFAULT_LANGUAGE;
   }
 
   get connectionCount(): number {
@@ -118,7 +127,7 @@ export class Room {
     this.conns.set(ws, new Set());
     this.lastActiveAt = Date.now();
 
-    ws.on('message', (data: WebSocket.RawData, isBinary: boolean) => this.onMessage(ws, data, isBinary));
+    ws.on('message', (data: WebSocket.RawData, isBinary: boolean) => this.receive(ws, data, isBinary));
     ws.on('close', () => this.removeConnection(ws));
     ws.on('error', (err) => this.opts.log.warn('ws error', { room: this.id, err: String(err) }));
 
@@ -144,7 +153,8 @@ export class Room {
 
   // ---------------------------------------------------------------- inbound
 
-  private onMessage(ws: WebSocket, data: WebSocket.RawData, isBinary: boolean): void {
+  /** Handle one inbound frame (public so frames that arrived while the room was loading can be replayed). */
+  receive(ws: WebSocket, data: WebSocket.RawData, isBinary: boolean): void {
     if (!isBinary) {
       metrics.malformedMessages++;
       return; // the Yjs protocol is binary-only; ignore stray text frames

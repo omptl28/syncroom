@@ -13,7 +13,7 @@ Generated benchmark output (tables, CSVs, charts, raw JSON) lives in
 | 2 | Real-time sync: Yjs CRDT over WebSockets | ✅ Done | [WEEK2_RESULTS.md](WEEK2_RESULTS.md) |
 | 3 | Presence: live cursors, selections, who's here | ✅ Done | [WEEK3_RESULTS.md](WEEK3_RESULTS.md) |
 | 4 | Docker code-execution sandbox + streamed output | ✅ Done (local Docker; hosted sandbox needs a VM, see open items) | [WEEK4_RESULTS.md](WEEK4_RESULTS.md) |
-| 5 | Postgres persistence, reconnect, second language | 🟡 In progress | — |
-| 6 | Polish, deployed benchmarks, README, demo | ⬜ Not started | — |
+| 5 | Postgres persistence, reconnect, second language (+ multi-instance via Redis) | ✅ Done | [WEEK5_RESULTS.md](WEEK5_RESULTS.md) |
+| 6 | Polish, deployed benchmarks, README, demo | 🟡 In progress | — |
 
 Legend: ✅ done · ⚠️ done with an outstanding item · 🟡 partially started · ⬜ not started.

@@ -1,0 +1,3 @@
+Path,n,edit p50 ms,p50 95% CI,edit p95 ms,p95 95% CI
+Same instance (baseline),300,0.706,"[0.687, 0.732]",1.061,"[1.016, 1.117]"
+Across instances via Redis,300,2.239,"[2.143, 2.332]",3.242,"[3.147, 3.414]"

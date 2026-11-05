@@ -1,0 +1,3 @@
+Language,n,first output p50 ms,p50 95% CI,total p50 ms,total p50 95% CI
+Python 3.12 (baseline),25,94,"[92, 96]",122,"[115, 125]"
+JavaScript (Node 24),25,100,"[97, 103]",129,"[125, 132]"

@@ -231,11 +231,49 @@ describe.skipIf(!dockerUp)('sandboxed code execution (Docker)', () => {
     expect(out).toBe('');
   }, 30000);
 
+  it('JavaScript: the room’s language (stored in the shared doc) picks the runtime; same isolation', async () => {
+    const room = `sandbox-js-${++n}`;
+    const a = join(room);
+    await waitSynced(a);
+    a.doc.getMap('meta').set('language', 'javascript');
+    a.text.delete(0, a.text.length);
+    a.text.insert(
+      0,
+      [
+        'console.log("node", process.version.split(".")[0]);',
+        'console.log("uid", process.getuid());',
+        'require("http").get("http://1.1.1.1", () => console.log("NETWORK OPEN")).on("error", (e) => console.log("blocked", e.code));',
+      ].join('\n'),
+    );
+    await waitFor(() => srv.rooms.get(room)?.language === 'javascript' && (srv.rooms.get(room)?.text.includes('blocked') ?? false));
+    a.send({ t: 'run', lang: 'python', by: 'A' }); // the client's lang is ignored: the room says javascript
+    await waitFor(() => Boolean(a.exit()), 20000);
+    expect(a.msgs.find((m) => m.t === 'start')!.label).toBe('JavaScript (Node 24)');
+    expect(a.exit()!.reason).toBe('ok');
+    expect(a.output()).toContain('node v24');
+    expect(a.output()).toContain('uid 65534');
+    expect(a.output()).toContain('blocked');
+    expect(a.output()).not.toContain('NETWORK OPEN');
+  }, 30000);
+
+  it('JavaScript: an infinite loop hits the time limit', async () => {
+    const room = `sandbox-js-loop-${++n}`;
+    const a = join(room);
+    await waitSynced(a);
+    a.doc.getMap('meta').set('language', 'javascript');
+    a.text.delete(0, a.text.length);
+    a.text.insert(0, 'while (true) {}\n');
+    await waitFor(() => srv.rooms.get(room)?.language === 'javascript' && (srv.rooms.get(room)?.text.includes('while') ?? false));
+    a.send({ t: 'run', by: 'A' });
+    await waitFor(() => Boolean(a.exit()), 20000);
+    expect(a.exit()!.reason).toBe('timeout');
+  }, 30000);
+
   it('GET /api/sandbox reports availability and limits', async () => {
     const info = (await (await fetch(`${srv.httpUrl}/api/sandbox`)).json()) as Record<string, any>;
     expect(info.available).toBe(true);
     expect(info.limits).toMatchObject({ timeoutMs: 4000, memoryMb: 128, network: false });
-    expect(info.languages[0].id).toBe('python');
+    expect(info.languages.map((l: { id: string }) => l.id)).toEqual(['python', 'javascript']);
   });
 });
 

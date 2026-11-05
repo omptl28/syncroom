@@ -20,7 +20,20 @@ export const metrics = {
   runsTimedOut: 0,
   runsOom: 0,
   roomsCreated: 0,
+  roomsLoaded: 0,
   roomsEvicted: 0,
+  /** Persistence (week 5). */
+  persistRowsWritten: 0,
+  persistUpdatesWritten: 0,
+  persistBytesWritten: 0,
+  persistWriteMsTotal: 0,
+  persistCompactions: 0,
+  persistErrors: 0,
+  /** Multi-instance bus (week 5). */
+  busMessagesIn: 0,
+  busMessagesOut: 0,
+  busBytesIn: 0,
+  busBytesOut: 0,
 };
 
 export type Metrics = typeof metrics;

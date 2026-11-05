@@ -1,0 +1,3 @@
+History,database rows,cold load p50 ms,p50 95% CI,document chars after load
+Uncompacted (baseline),2001,48.4,"[47.4, 49.1]",2188
+Compacted,1,6.2,"[5.7, 6.6]",2188

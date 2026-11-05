@@ -374,9 +374,18 @@ input:focus,
   overflow-wrap: anywhere;
   overflow: auto;
 }
-.lang-label {
-  font-weight: 400;
-  font-size: 12px;
+.pane-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lang-select {
+  font: 400 12px var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 4px;
 }
 .btn-run:not(:disabled) {
   border-color: var(--ok);

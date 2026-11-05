@@ -24,10 +24,13 @@
     "bench:week2": "npm run week2 -w bench && npm run browser-bench:w2 -w e2e",
     "reports:index": "npm run index -w bench",
     "verify": "npm run typecheck && npm test && npm run build && npm run e2e",
-    "bench:all": "npm run bench:week1 && npm run bench:week2 && npm run bench:week3 && npm run bench:week4",
+    "bench:all": "npm run bench:week1 && npm run bench:week2 && npm run bench:week3 && npm run bench:week4 && npm run bench:week5",
     "setup": "npm install && npm run install-browser -w e2e",
     "bench:week3": "npm run week3 -w bench && npm run browser-bench:w3 -w e2e",
-    "bench:week4": "npm run week4 -w bench && npm run browser-bench:w4 -w e2e"
+    "bench:week4": "npm run week4 -w bench && npm run browser-bench:w4 -w e2e",
+    "services:up": "scripts/dev-services.sh up",
+    "services:down": "scripts/dev-services.sh down",
+    "bench:week5": "npm run week5 -w bench"
   },
   "devDependencies": {
     "concurrently": "^10.0.6",

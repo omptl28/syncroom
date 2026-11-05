@@ -662,3 +662,48 @@ wall-clock timeout and an output cap enforced by the server.
     idle gaps before every measured system are required for a fair comparison.
 36. **Headless Docker on macOS without admin rights:** docker CLI + Lima + Colima in `~/.local/bin`, VM via
     Apple's Virtualization.framework (`--vm-type vz`). After a reboot: `colima start`.
+
+---
+
+## 15. Week 5 addendum: persistence, restarts, many instances, a second language
+
+**What's stored.** Postgres tables `rooms(id, created_at, updated_at)` and
+`room_updates(room_id, seq, update bytea)`. A room's document = all its `update` rows merged.
+Storing **Yjs updates** (not the plain text) is what lets a client that was offline during a
+restart merge back in without duplicates.
+
+**Write path.** Server doc `update` → `RoomPersistence` buffers → after 50 ms (or 100 updates) →
+`Y.mergeUpdates(batch)` → one INSERT. Every 100 rows, and when a room is evicted or the server
+shuts down, the history is **compacted** into one row.
+
+**Read path.** First join → `RoomManager.load()` → `store.load(id)`: no row means a new room, so seed it
+and store the seed; else merge all rows and apply them once. Concurrent joins share one load.
+
+**Many instances.** `REDIS_URL` turns on `RedisBus`: each live room subscribes to
+`syncroom:room:<id>`. Local doc updates, presence and run output are published; remote ones are
+applied with origin `syncroom:remote` (not re-published, not re-persisted: the instance that
+received an update from its client persists it). A newly loaded instance publishes its state vector;
+the others reply with exactly what it's missing. A Redis key `syncroom:runlock:<id>` (SET NX PX) keeps
+one run per room across instances; Stop is forwarded to the owner.
+
+**Second language.** `languages.ts` maps an id to an image + command (`node -` / `python -u -`).
+The room's language lives in the Y.Doc (`meta.language`), so it syncs, persists, and the server
+uses its own copy when someone presses Run. The editor swaps highlighters through a CodeMirror
+`Compartment` without being recreated.
+
+**Nuances (week 5)**
+37. **Async room creation needs an inbound queue.** Frames that arrive before the room exists would be
+    dropped; the upgrade handler buffers and replays them.
+38. **Compaction must merge, not overwrite**, or it can delete another instance's not-yet-seen row.
+    One compaction per room at a time (Postgres advisory lock).
+39. **Don't trust the DB to be current between instances**: up to one write batch may be in flight.
+    The state-vector handshake over Redis closes the gap (tested with a 5 s write delay).
+40. **Transaction origins as routing labels**: `syncroom:load` (don't persist), `syncroom:remote`
+    (don't persist, don't re-publish), a WebSocket (persist + publish + skip echoing to that socket).
+41. **Durability window** = the write batch (50 ms). A hard kill loses at most that from the DB; the
+    clients still hold those edits and restore them on reconnect (CRDT).
+42. **Graceful shutdown order**: stop accepting sockets → save every room (flush + compact) → close
+    Redis → close the pool → close HTTP.
+43. **Several servers can share one Postgres and start at once**: schema setup runs under an advisory lock.
+44. **Dev services on offset ports** (Postgres 5433, Redis 6380) with local-only credentials, so they
+    can't collide with or be mistaken for anything real.

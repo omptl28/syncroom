@@ -1,0 +1,5 @@
+Scenario,survived,95% CI (Wilson),reopen → synced p50 ms
+"In-memory store, graceful restart (baseline)",0/10,"[0.0%, 27.8%]",3.9
+"Postgres, graceful restart",10/10,"[72.2%, 100.0%]",5.9
+"Postgres, hard kill (SIGKILL)",10/10,"[72.2%, 100.0%]",6.4
+Open tab reconnects across a restart (offline + others’ edits),10/10,"[72.2%, 100.0%]",60.2

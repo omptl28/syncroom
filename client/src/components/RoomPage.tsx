@@ -6,6 +6,7 @@ import { PeoplePanel } from './PeoplePanel';
 import { useCollab, type ConnectionStatus } from '../lib/useCollab';
 import { usePresence } from '../lib/usePresence';
 import { useRun } from '../lib/useRun';
+import { useRoomLanguage } from '../lib/useRoomLanguage';
 import { OutputPane } from './OutputPane';
 
 interface Props {
@@ -23,7 +24,7 @@ export function RoomPage({ roomId, navigate }: Props) {
   const { session, status, hasSynced, me, rename } = useCollab(roomId);
   const peers = usePresence(session);
   const runState = useRun(session);
-  const lang = 'python';
+  const [lang, setLang] = useRoomLanguage(session);
   const canRun = status === 'connected' && runState.run?.status !== 'running' && Boolean(runState.sandbox?.available);
 
   // Ctrl/⌘+Enter runs the file. Capture phase so it wins over the editor's own Mod-Enter binding.
@@ -38,7 +39,7 @@ export function RoomPage({ roomId, navigate }: Props) {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [canRun, start, me.name]);
+  }, [canRun, start, me.name, lang]);
   const viewRef = useRef<EditorView | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -96,7 +97,7 @@ export function RoomPage({ roomId, navigate }: Props) {
       <main className="workspace">
         <section className="editor-pane" aria-label="Code editor">
           {session && hasSynced ? (
-            <CodeEditor text={session.text} awareness={session.provider.awareness} onView={onView} />
+            <CodeEditor text={session.text} awareness={session.provider.awareness} onView={onView} language={lang} />
           ) : (
             // Wait for the first sync before showing the editor, so nobody types into an
             // empty document that is about to be replaced by the room's real contents.
@@ -104,7 +105,7 @@ export function RoomPage({ roomId, navigate }: Props) {
           )}
         </section>
 
-        <OutputPane {...runState} myName={me.name} lang={lang} connected={status === 'connected'} />
+        <OutputPane {...runState} myName={me.name} lang={lang} onLanguage={setLang} connected={status === 'connected'} />
       </main>
     </div>
   );

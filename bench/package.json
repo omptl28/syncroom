@@ -10,16 +10,19 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "week3": "tsx src/week3.ts",
-    "week4": "tsx src/week4.ts"
+    "week4": "tsx src/week4.ts",
+    "week5": "tsx src/week5.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
     "@types/ws": "^8.18.2",
     "tsx": "^4.23.15",
     "vitest": "^5.1.0"
   },
   "dependencies": {
     "lib0": "^0.2.119",
+    "pg": "^8.23.1",
     "ws": "^8.22.1",
     "y-protocols": "^1.0.7",
     "y-websocket": "^3.1.0",

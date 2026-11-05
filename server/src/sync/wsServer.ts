@@ -1,6 +1,7 @@
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
-import { WebSocketServer, type WebSocket } from 'ws';
+import { WebSocketServer } from 'ws';
+import type WebSocket from 'ws';
 import { isValidRoomId } from '../rooms/roomId.js';
 import { RoomCapacityError, type RoomManager } from '../rooms/RoomManager.js';
 import { metrics } from '../metrics.js';
@@ -52,28 +53,38 @@ export function attachSyncServer(
     }
 
     wss.handleUpgrade(req, socket, head, (ws) => {
-      let room;
-      try {
-        room = rooms.getOrCreate(roomId);
-      } catch (err) {
-        metrics.connectionsRejected++;
-        const reason = err instanceof RoomCapacityError ? 'server full' : 'internal error';
-        ws.close(1013, reason); // 1013 = "try again later"
-        return;
-      }
-      if (room.connectionCount >= config.maxConnsPerRoom) {
-        metrics.connectionsRejected++;
-        ws.close(CLOSE_ROOM_FULL, 'room full');
-        return;
-      }
-      metrics.connectionsTotal++;
+      // The room may need loading from the database first. Messages the client sends in the
+      // meantime (its sync step 1, its presence) must not be lost: queue them, replay after.
+      const early: [WebSocket.RawData, boolean][] = [];
+      const queue = (d: WebSocket.RawData, b: boolean) => early.push([d, b]);
+      ws.on('message', queue);
       const alive = ws as AliveSocket;
       alive.isAlive = true;
       ws.on('pong', () => {
         alive.isAlive = true;
       });
-      room.addConnection(ws);
-      log.debug('client joined', { room: roomId, conns: room.connectionCount });
+
+      rooms.getOrCreate(roomId).then(
+        (room) => {
+          ws.off('message', queue);
+          if (ws.readyState !== ws.OPEN) return; // client gave up while we were loading
+          if (room.connectionCount >= config.maxConnsPerRoom) {
+            metrics.connectionsRejected++;
+            ws.close(CLOSE_ROOM_FULL, 'room full');
+            return;
+          }
+          metrics.connectionsTotal++;
+          room.addConnection(ws);
+          for (const [d, b] of early) room.receive(ws, d, b);
+          log.debug('client joined', { room: roomId, conns: room.connectionCount });
+        },
+        (err) => {
+          metrics.connectionsRejected++;
+          const capacity = err instanceof RoomCapacityError;
+          if (!capacity) log.error('room load failed', { room: roomId, err: String(err) });
+          ws.close(1013, capacity ? 'server full' : 'room unavailable'); // 1013 = "try again later"
+        },
+      );
     });
   });
 

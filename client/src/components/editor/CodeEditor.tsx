@@ -3,7 +3,7 @@ import * as Y from 'yjs';
 import type { Awareness } from 'y-protocols/awareness';
 import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next';
 import { remotePresence } from './remotePresence';
-import { EditorState } from '@codemirror/state';
+import { Compartment, EditorState } from '@codemirror/state';
 import {
   EditorView,
   crosshairCursor,
@@ -28,6 +28,7 @@ import { defaultKeymap, indentWithTab } from '@codemirror/commands';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import { python } from '@codemirror/lang-python';
+import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
 
 /** Cursor broadcasts are throttled to at most one per this many ms during bursts (see presence.ts). */
@@ -48,7 +49,11 @@ interface Props {
   awareness: Awareness;
   /** Hands the EditorView to the parent (for "jump to someone's cursor"). */
   onView?: (view: EditorView | null) => void;
+  /** Syntax highlighting: the room's language. Changing it does NOT recreate the editor. */
+  language?: string;
 }
+
+const languageExtension = (id: string | undefined) => (id === 'javascript' ? javascript() : python());
 
 /**
  * CodeMirror 6 bound to a shared Y.Text.
@@ -58,8 +63,13 @@ interface Props {
  * collaborator's edits. Instead `yCollab` installs a Yjs UndoManager that only tracks
  * changes made by *this* client, bound to Mod-z / Mod-y / Mod-Shift-z via yUndoManagerKeymap.
  */
-export function CodeEditor({ text, awareness, onView }: Props) {
+export function CodeEditor({ text, awareness, onView, language }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  // A Compartment is a swappable slot in the editor's configuration.
+  const langSlot = useRef(new Compartment());
+  const langRef = useRef(language);
+  langRef.current = language;
 
   useEffect(() => {
     if (!hostRef.current) return;
@@ -94,7 +104,7 @@ export function CodeEditor({ text, awareness, onView }: Props) {
           ...completionKeymap,
           indentWithTab, // Tab indents instead of moving focus (Esc then Tab still escapes)
         ]),
-        python(),
+        langSlot.current.of(languageExtension(langRef.current)),
         oneDark,
         EditorView.theme({ '&': { height: '100%' }, '.cm-scroller': { fontFamily: 'var(--font-mono)' } }),
         // The binding: CodeMirror edits -> Y.Text and Y.Text changes -> CodeMirror, plus per-user undo.
@@ -106,14 +116,21 @@ export function CodeEditor({ text, awareness, onView }: Props) {
     });
 
     const view = new EditorView({ state, parent: hostRef.current });
+    viewRef.current = view;
     view.focus();
     onView?.(view);
     return () => {
       onView?.(null);
+      viewRef.current = null;
       view.destroy();
       undoManager.destroy();
     };
   }, [text, awareness, onView]);
+
+  // Swap the highlighter in place when anyone changes the room's language.
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: langSlot.current.reconfigure(languageExtension(language)) });
+  }, [language]);
 
   return <div ref={hostRef} className="editor-host" data-testid="editor" />;
 }
